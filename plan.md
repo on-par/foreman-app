@@ -15,7 +15,7 @@ packages/core       pure TypeScript: PR classification, triage grouping, job and
                     profile model, and the port interfaces. No I/O, no React, no Electron.
 packages/ui         Primer-based presentational React. Props in, callbacks out. No fetching.
 packages/providers  git host / tracker / CI adapters (GitHub first). Normalise to core types.
-packages/harnesses  harness adapters (Codex and OpenCode first): command builder + event parser per CLI.
+packages/harnesses  harness adapters (Claude Code, Codex and OpenCode first): command builder + event parser per CLI.
 ```
 
 Ports (defined in core, implemented by hosts): ProviderAdapter, HarnessAdapter, JobRunner, UiStateStore, ProfileStore, CloudClient.
@@ -24,7 +24,7 @@ Ports (defined in core, implemented by hosts): ProviderAdapter, HarnessAdapter, 
 - Cloud-only features live in the private repo behind `capabilities.cloudRuns` (`on` / `locked` / `absent`).
 - Actions (UI buttons, agent chat, MCP tools) all go through one action service, so a click and an agent do the same thing. Merge is one of them: squash only, guarded by `--match-head-commit`, always confirmed.
 
-Key choices: Electron 45 + electron-vite 6; npm workspaces, no Turborepo; TypeScript 6.0.3; Primer React + a thin brand layer; `gh` CLI for GitHub in v1, GitHub App later; each login is an isolated config dir per profile; harnesses are the user's own CLIs spawned as child processes (Codex and OpenCode first; Claude Code held); SQLite via `node:sqlite`; Vitest + Stryker gate; no secrets in the app; macOS first, Linux and Windows built unsigned in CI; MIT licence.
+Key choices: Electron 45 + electron-vite 6; npm workspaces, no Turborepo; TypeScript 6.0.3; Primer React + a thin brand layer; `gh` CLI for GitHub in v1, GitHub App later; each login is an isolated config dir per profile; harnesses are the user's own CLIs spawned as child processes (Claude Code, Codex and OpenCode first); SQLite via `node:sqlite`; Vitest + Stryker gate; no secrets in the app; macOS first, Linux and Windows built unsigned in CI; MIT licence.
 
 ## Milestones
 
@@ -33,9 +33,9 @@ Key choices: Electron 45 + electron-vite 6; npm workspaces, no Turborepo; TypeSc
 | M0 Scaffold | Empty hardened Electron window, monorepo, `npm run verify`, CI runs it, Primer theme | A fresh clone passes `npm run verify` and the Playwright smoke test |
 | M1 PR triage, read-only | GitHub PRs grouped Broken / Needs attention / Nothing, stat cards, tabs, search, favorites, account switcher | You see your real PRs, grouped correctly, and can switch GitHub accounts |
 | M2 PR actions | Quick update (branch behind), Ready for review, Approve, Review, squash Merge, plus checks and Actions run view | Each row's primary action works and fails visibly |
-| M3 Run a harness | Codex and OpenCode run locally on a PR or issue in a worktree and open a PR; issues view; jobs bell | "Implement with Codex" on an issue ends in a PR that closes it |
+| M3 Run a harness | Claude Code, Codex and OpenCode run locally on a PR or issue in a worktree and open a PR; issues view; jobs bell | "Implement with <harness>" on an issue ends in a PR that closes it |
 | M4 Queue and chat | Persistent reorderable queue, lanes, resume after sleep or restart, follow-ups, read-only agent chat, local MCP actions | Queue 3 jobs, quit the app mid-run, reopen: it resumes |
-| Later | Claude Code (held until the maintainer says go), Pi, Copilot CLI, Grok Build; Azure DevOps; Linear, Jira, ADO boards; Foreman Cloud runner; packaging; auto-queue | |
+| Later | Pi, Copilot CLI, Grok Build; Azure DevOps; Linear, Jira, ADO boards; Foreman Cloud runner; packaging; auto-queue | |
 
 ## Design calls
 
@@ -56,7 +56,7 @@ Also settled: classification runs client side in `packages/core` on normalised d
 ## Decisions
 
 - MIT licence.
-- Claude Code adapter is held until the maintainer says go. The first slice ships Codex and OpenCode adapters. One adapter issue per harness (Codex, OpenCode, Claude Code, Pi, Copilot CLI, Grok Build); the port stays generic; each adapter re-verifies its CLI's flags against official docs when built.
+- The first slice ships the Claude Code, Codex and OpenCode adapters. The Claude Code adapter spawns the user's own unmodified `claude` CLI with a per-profile config dir and never touches its login. One adapter issue per harness (Codex, OpenCode, Claude Code, Pi, Copilot CLI, Grok Build); the port stays generic; each adapter re-verifies its CLI's flags against official docs when built.
 - macOS first; Linux and Windows build in CI but stay unsigned.
 - The app can merge PRs: squash only, with a match-head-commit guard, through the profile's `gh`, confirmed every time.
 - Grouping defaults accepted: drafts are never Broken; a blocked run counts as Broken; changes requested is Needs attention; bot PRs follow the same rules; stale is a fixed 30 days.
@@ -67,8 +67,9 @@ Also settled: classification runs client side in `packages/core` on normalised d
 - Required checks come from `statusCheckRollup` `isRequired`; behind-main from `mergeStateStatus` BEHIND.
 - Dark mode uses Primer themes and follows the system setting.
 - UI state is local per profile behind a `UiStateStore` port.
+- Local app runs have no separate check phase: a local run ends when the harness finishes and the PR is open, and the user reviews the PR. Cloud runs keep whatever Foreman Cloud does.
 - npm workspaces and TypeScript 6.0.3 (TypeScript 7 breaks Stryker's TypeScript checker and typescript-eslint).
 
 ## Open questions
 
-None blocking M0. Revisit when the maintainer says go on Claude Code (needs a read of Anthropic's current terms first).
+None blocking M0.
