@@ -20,7 +20,7 @@ Rules for every contributor, human or agent. Decisions live in [docs/adr](docs/a
 7. Never read, create, print, commit or store a secret value. Tokens belong to each CLI's own login or to the OS keychain through Electron `safeStorage`. If a task seems to need a secret, stop and ask.
 8. Merge is a user-confirmed action: squash only, with `--match-head-commit`, never `--admin` or `--auto`. A job or agent never merges on its own.
 9. Never add vendor, pricing or infrastructure details of any hosted service to this repo. Cloud-only code lives in the private repo behind `capabilities.cloudRuns`.
-10. Harness adapters: re-verify the CLI's flags against its official docs when you build or change the adapter, record real fixtures, and update ADR 0006. The Claude Code adapter is held until the maintainer says go.
+10. Harness adapters: re-verify the CLI's flags against its official docs when you build or change the adapter, record real fixtures, and update ADR 0006.
 
 ## ADR index
 
