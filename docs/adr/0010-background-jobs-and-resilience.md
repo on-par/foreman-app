@@ -1,6 +1,6 @@
 # 0010. Background job runner and resilience
 
-Status: Proposed
+Status: Accepted
 
 ## Context
 Jobs (resolve PR comments, code review, implement an issue) run for minutes, must survive the laptop sleeping or the app restarting, accept follow-up turns, be reorderable, and run in several lanes. Runs execute on the user's device now and on Foreman Cloud later, behind one interface.
@@ -8,6 +8,7 @@ Jobs (resolve PR comments, code review, implement an issue) run for minutes, mus
 ## Decision
 - `JobRunner` port in core: `submit(job)`, `cancel(id)`, `followUp(id, text)`, `events(id)`, `list()`. Desktop implements it with local processes; Foreman Cloud implements it later.
 - Job state machine (pure, in core): `queued → running → (needs_input | succeeded | failed | cancelled)`, plus `interrupted` set on restart. Every transition is persisted before it takes effect.
+- **Local runs have no separate check phase.** A local run ends when the harness finishes and the PR is open (`succeeded`); the user then reviews the PR on GitHub. The app does not run tests, CI checks or a verify step on the run's behalf, and there is no checking state in the local state machine. UI copy says this, for example "Run finished, PR opened. Review the PR." Cloud runs (`RunInfo.where = "cloud"`) keep whatever Foreman Cloud does and may report their own stages.
 - A job is pinned to the profile it started with (ADR 0009): the profile id is part of the job record and is used for every harness and gh call the job makes, including resume.
 - Each run gets an append-only event log (raw harness lines plus normalised events) in SQLite or a per-run file (ADR 0011). The UI renders from the log, so a restart loses nothing already seen.
 - Workspace per run: a git worktree off a managed local clone (or the user's mapped checkout, never its working tree). One writer per worktree. The agent commits; the app pushes a branch and opens a PR that closes the issue. The app never force-pushes, and a job never merges: merging is a separate, user-confirmed action (ADR 0007).
