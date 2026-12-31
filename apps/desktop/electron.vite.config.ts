@@ -2,14 +2,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 
-// These packages export TypeScript source, so they are bundled, not required.
-const externalizeDeps = {
-  exclude: [
-    "@foreman-app/core",
-    "@foreman-app/harnesses",
-    "@foreman-app/providers",
-  ],
-};
+// Every dependency is bundled, so the packaged app needs no node_modules.
+const externalizeDeps = false;
 
 /** Strict in builds. The dev server needs inline scripts, styles and a socket. */
 function contentSecurityPolicy(): Plugin {
