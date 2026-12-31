@@ -1,5 +1,6 @@
 /* The issues list */
 .fm-issues {
+  container: fm-issues / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--base-size-12);
@@ -109,6 +110,33 @@
 }
 .fm-issue-failed {
   color: var(--fgColor-danger);
+}
+
+/* Too narrow for four columns: the other cells go under the title. */
+@container fm-issues (width <= 640px) {
+  .fm-issues-table,
+  .fm-issues-table tbody {
+    display: block;
+  }
+  .fm-issues-table thead {
+    display: none;
+  }
+  .fm-issues-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--base-size-4) var(--base-size-16);
+    padding: var(--base-size-12) var(--base-size-20);
+    border-top: 1px solid var(--borderColor-muted);
+  }
+  .fm-issues-table td {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .fm-issues-table td:first-child {
+    flex-basis: 100%;
+  }
 }
 
 /* The issue detail */

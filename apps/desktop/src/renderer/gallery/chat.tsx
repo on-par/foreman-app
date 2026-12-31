@@ -14,49 +14,16 @@ import {
 } from "@foreman-app/core";
 import { Checkbox, FormControl, SegmentedControl, Stack } from "@primer/react";
 import { useState } from "react";
-// The integration step exports chat from the package barrel and moves this
-// import there.
 import * as chat from "@foreman-app/ui";
+import { chatAction, chatMessages, ledgerApi } from "../fixtures/chat";
 
-const ledgerApi = { owner: "tallgrass", name: "ledger-api" };
-const messages: chat.ChatMessage[] = [
-  {
-    id: "1",
-    role: "user",
-    text: "Update branches behind main on all my PRs in ledger-api.",
-  },
-  {
-    id: "2",
-    role: "agent",
-    text: "I checked `ledger-api`. Two of your PRs are behind main and can be updated. Nothing will be pushed until you confirm.",
-  },
-];
 const statuses: chat.ChatStatus[] = [
   { state: "idle" },
   { state: "thinking" },
   { state: "streaming" },
   {
     state: "awaitingConfirm",
-    action: {
-      id: "update",
-      kind: "updateBranches",
-      prs: [
-        {
-          id: "tallgrass/ledger-api#212",
-          repo: ledgerApi,
-          number: 212,
-          headBranch: "mr/webhook-retry",
-          baseBranch: "main",
-        },
-        {
-          id: "tallgrass/ledger-api#226",
-          repo: ledgerApi,
-          number: 226,
-          headBranch: "mr/audit-log",
-          baseBranch: "main",
-        },
-      ],
-    },
+    action: chatAction,
   },
   { state: "error" },
 ];
@@ -83,7 +50,7 @@ export function ChatPage() {
     setSent(
       next.state === "idle"
         ? []
-        : messages.slice(0, next.state === "thinking" ? 1 : 2),
+        : chatMessages.slice(0, next.state === "thinking" ? 1 : 2),
     );
   };
   const send = (text: string) => {

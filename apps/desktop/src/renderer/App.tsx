@@ -12,6 +12,9 @@ const Gallery = import.meta.env.DEV
   ? lazy(() => import("./gallery/Gallery"))
   : undefined;
 
+// Built too, for the e2e tests. Only unpackaged runs ever open it.
+const FixtureApp = lazy(() => import("./screens/FixtureApp"));
+
 function subscribeToHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
   return () => {
@@ -29,6 +32,13 @@ export function App() {
       </Suspense>
     );
   }
+  if (hash.startsWith("#/fixtures")) {
+    return (
+      <Suspense>
+        <FixtureApp hash={hash} />
+      </Suspense>
+    );
+  }
   return <Home />;
 }
 
@@ -43,7 +53,13 @@ function Home() {
     <main>
       <Heading as="h1">Foreman</Heading>
       {version && <p>Version {version}</p>}
-      {Gallery && <Link href="#/gallery">Component gallery</Link>}
+      {Gallery && (
+        <p>
+          <Link href="#/fixtures">App on fixtures</Link>
+          {" · "}
+          <Link href="#/gallery">Component gallery</Link>
+        </p>
+      )}
     </main>
   );
 }

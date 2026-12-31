@@ -227,6 +227,24 @@ export const fixturePRs: readonly NormalizedPR[] = [
   }),
 ];
 
+/**
+ * The next refresh: one PR more in Needs your attention, and #226 has a new
+ * comment, so without a pin #226 moves from third to last in its group.
+ */
+export const fixtureRefreshedPRs: readonly NormalizedPR[] = [
+  ...fixturePRs.map((pr) =>
+    pr.number === 226 ? { ...pr, commentCount: 2, updatedAt: ago(0) } : pr,
+  ),
+  makePR({
+    number: 240,
+    title: "Round exported amounts",
+    headBranch: "jkim/round-exports",
+    reviewers: [asked(fixtureViewer.login)],
+    reviewRequestedFromViewer: true,
+    updatedAt: ago(MINUTE),
+  }),
+];
+
 export const fixtureUiState: TriageUiState = {
   ...defaultTriageUiState,
   favorites: [

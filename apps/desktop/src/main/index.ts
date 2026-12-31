@@ -2,12 +2,18 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { app, BrowserWindow, ipcMain, session, shell } from "electron";
 import { createIpcHandler } from "./ipc";
-import { errorCode, log } from "./log";
+import { errorCode, log } from "../shared/log";
 import { isAllowedExternalUrl, isSameDocument } from "./urls";
 
 const rendererUrl =
   (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) ||
   pathToFileURL(join(import.meta.dirname, "../renderer/index.html")).href;
+
+/** Opens the app on made-up data. The e2e tests use it, and a packaged app ignores it. */
+const startHash =
+  !app.isPackaged && process.env.FOREMAN_FIXTURE_MODE === "1"
+    ? "#/fixtures"
+    : "";
 
 const isRendererUrl = (url: string) => isSameDocument(url, rendererUrl);
 
@@ -40,7 +46,7 @@ function createWindow() {
     },
   });
   // Also rejects when the window closes before the page has loaded.
-  window.loadURL(rendererUrl).catch((error: unknown) => {
+  window.loadURL(rendererUrl + startHash).catch((error: unknown) => {
     log("warn", "window.load", errorCode(error));
   });
 }

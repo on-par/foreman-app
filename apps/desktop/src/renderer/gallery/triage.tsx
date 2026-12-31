@@ -10,11 +10,9 @@ import {
   type TriageUiState,
   toggleStat,
 } from "@foreman-app/core";
+import * as Triage from "@foreman-app/ui";
 import { Heading, SegmentedControl, Stack } from "@primer/react";
 import { useState } from "react";
-// The integration step swaps this for "@foreman-app/ui" once the barrel exports triage.
-// eslint-disable-next-line import-x/no-relative-packages -- the ui barrel does not export triage yet
-import * as Triage from "../../../../../packages/ui/src/triage";
 
 const now = fixtureNow;
 const before = (minutes: number) =>
