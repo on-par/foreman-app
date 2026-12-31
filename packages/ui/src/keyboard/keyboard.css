@@ -1,0 +1,39 @@
+/* Focus is always visible. The offset keeps the ring inside its card. */
+.fm-triage :is(.fm-row, .fm-group-toggle, .fm-tab):focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: -2px;
+}
+/* A row's own controls take focus back from a menu or a click. */
+.fm-triage
+  :is(.fm-star, .fm-stat, .fm-needs-updating, .fm-title):focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: 2px;
+}
+.fm-row:last-child:focus-visible {
+  border-radius: 0 0 11px 11px;
+}
+
+.fm-shortcuts {
+  display: grid;
+  gap: var(--base-size-8);
+  margin: 0;
+}
+.fm-shortcuts > div {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+}
+.fm-shortcuts dd {
+  margin: 0;
+}
+.fm-shortcuts kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: var(--base-size-2) var(--base-size-6);
+  background-color: var(--bgColor-muted);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+  text-align: center;
+}
