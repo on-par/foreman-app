@@ -48,7 +48,8 @@ export interface GitHubPull {
       | null;
   } | null;
   statusCheckRollup: {
-    contexts: { pageInfo: { hasNextPage: boolean } };
+    /** `toCheckRuns` reads the nodes. */
+    contexts: { pageInfo: { hasNextPage: boolean }; nodes: unknown };
   } | null;
 }
 
