@@ -3,10 +3,8 @@ import { TopBar } from "@foreman-app/ui";
 import { SegmentedControl, Stack } from "@primer/react";
 import { useRef, useState } from "react";
 // The integration step exports both from their barrels and moves these imports.
-/* eslint-disable import-x/no-relative-packages */
-import * as core from "../../../../../packages/core/src/jobs";
-import * as ui from "../../../../../packages/ui/src/jobs";
-/* eslint-enable import-x/no-relative-packages */
+import * as core from "@foreman-app/core";
+import * as ui from "@foreman-app/ui";
 
 const failed: core.JobSummary[] = core.fixtureEndedJobs
   .slice(0, 1)

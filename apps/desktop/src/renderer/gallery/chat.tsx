@@ -16,8 +16,7 @@ import { Checkbox, FormControl, SegmentedControl, Stack } from "@primer/react";
 import { useState } from "react";
 // The integration step exports chat from the package barrel and moves this
 // import there.
-// eslint-disable-next-line import-x/no-relative-packages
-import * as chat from "../../../../../packages/ui/src/chat";
+import * as chat from "@foreman-app/ui";
 
 const ledgerApi = { owner: "tallgrass", name: "ledger-api" };
 const messages: chat.ChatMessage[] = [
