@@ -31,7 +31,7 @@ export interface Context extends Host {
 export function compose(host: Host, version: string): Handlers {
   const context: Context = {
     ...host,
-    harnesses: createHarnesses(host.process),
+    harnesses: createHarnesses(host.process, host.log),
   };
   const { log, process } = context;
 
