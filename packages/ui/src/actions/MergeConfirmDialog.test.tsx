@@ -1,11 +1,14 @@
-import type { NormalizedPR } from "@foreman-app/core";
+import type {
+  ActionFailure,
+  MergeReadiness,
+  NormalizedPR,
+} from "@foreman-app/core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { RowMenu } from "../triage";
 import { actionMenuItems } from "./actionMenuItems";
-import type { ActionFailure, MergeReadiness } from "./core";
 import { ApproveConfirmDialog } from "./ApproveConfirmDialog";
 import {
   MergeConfirmDialog,

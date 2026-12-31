@@ -1,9 +1,12 @@
-import type { ActionResult } from "@foreman-app/core";
+import type {
+  ActionResult,
+  AgentStatus,
+  IssueDetail as Issue,
+} from "@foreman-app/core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { AgentStatus, IssueDetail as Issue } from "./core";
 import { IssueDetail, type IssueDetailProps } from "./IssueDetail";
 import { IssuesTable } from "./IssuesTable";
 

@@ -9,7 +9,7 @@ import { type ReactNode, useId, useRef } from "react";
 import { Chip } from "../triage/Chip";
 import { AgentStatusCell } from "./AgentStatusCell";
 import { CommentBox, type CommentBoxProps } from "./CommentBox";
-import type { IssueDetail as Issue } from "./core";
+import type { IssueDetail as Issue } from "@foreman-app/core";
 import { ImplementPanel, type ImplementPanelProps } from "./ImplementPanel";
 import { Markdown } from "./Markdown";
 import { strings } from "./strings";

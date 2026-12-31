@@ -165,6 +165,56 @@ test("cancelling a merge leaves the row alone, and confirming merges it", async 
   await expect(ready).toContainText("Merged");
 });
 
+test("Copy link puts the address of the pull request on the clipboard", async ({
+  app,
+  page,
+}) => {
+  const read = () => app.evaluate(({ clipboard }) => clipboard.readText());
+  const write = (text: string) =>
+    app.evaluate(({ clipboard }, value) => clipboard.writeText(value), text);
+  const before = await read();
+  await write("");
+
+  await row(page, "Add an audit log to exports").focus();
+  await page.keyboard.press(".");
+  await page.getByRole("menuitem", { name: "Copy link" }).click();
+
+  try {
+    await expect
+      .poll(read)
+      .toBe("https://github.com/tallgrass/ledger-web/pull/226");
+  } finally {
+    await write(before);
+  }
+});
+
+test("a pull request can be approved without a mouse", async ({ page }) => {
+  const asked = row(page, "Send a digest when an export finishes");
+  await asked.focus();
+  const approve = asked.getByRole("button", { name: "Approve…" });
+  while (!(await approve.evaluate((it) => it === document.activeElement))) {
+    await page.keyboard.press("Tab");
+    // Tab stays on this row's own controls until it gets there.
+    await expect(asked.locator(":focus")).toHaveCount(1);
+  }
+  await page.keyboard.press("Enter");
+
+  const dialog = page.getByRole("dialog", { name: "Approve pull request?" });
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(asked).toContainText("Approved");
+});
+
+test("Fix leaves focus on its row when its button goes away", async ({
+  page,
+}) => {
+  const broken = row(page, "Fix rounding in report totals");
+  await broken.getByRole("button", { name: "Fix", exact: true }).click();
+  await expect(broken).toContainText("Fix queued");
+  await expect(broken).toBeFocused();
+});
+
 test("a refresh never moves the row whose menu is open", async ({ page }) => {
   const attention = titles(page, "Needs your attention");
   const pinned = row(page, "Add an audit log to exports");

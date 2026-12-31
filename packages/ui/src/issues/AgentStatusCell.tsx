@@ -2,7 +2,7 @@ import { ClockIcon, LinkExternalIcon } from "@primer/octicons-react";
 import { Link } from "@primer/react";
 import { Chip } from "../triage/Chip";
 import { RunBadge } from "../triage/RunBadge";
-import type { AgentStatus } from "./core";
+import type { AgentStatus } from "@foreman-app/core";
 import { strings } from "./strings";
 
 export function AgentStatusCell({

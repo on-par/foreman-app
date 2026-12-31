@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { errorCode, log } from "../shared/log";
 
 // Builds drop this branch, so the gallery never ships.
 const Gallery = import.meta.env.DEV
@@ -46,7 +47,9 @@ function Home() {
   const [version, setVersion] = useState<string>();
 
   useEffect(() => {
-    void window.foreman.getVersion().then(setVersion);
+    window.foreman.getVersion().then(setVersion, (error: unknown) => {
+      log("warn", "app.version", errorCode(error));
+    });
   }, []);
 
   return (

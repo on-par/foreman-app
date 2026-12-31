@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import type { AgentStatus, IssueRow } from "./core";
+import type { AgentStatus, IssueRow } from "@foreman-app/core";
 import { type IssuesData, IssuesView } from "./IssuesView";
 
 const now = new Date("2026-12-13T16:48:00Z");
@@ -36,6 +36,17 @@ const rows = [
   row(228, "Pick the first month", { kind: "none" }),
 ];
 
+const unused = {
+  now,
+  repo: "tallgrass/ledger-web",
+  repos: ["tallgrass/ledger-web", "tallgrass/ledger-api"],
+  search: "",
+  onOpen: () => {},
+  onRepoChange: () => {},
+  onSearchChange: () => {},
+  onRefresh: () => {},
+};
+
 function setup(data: IssuesData = { state: "ready", rows, openCount: 14 }) {
   const spies = {
     onOpen: vi.fn(),
@@ -43,16 +54,7 @@ function setup(data: IssuesData = { state: "ready", rows, openCount: 14 }) {
     onSearchChange: vi.fn(),
     onRefresh: vi.fn(),
   };
-  render(
-    <IssuesView
-      data={data}
-      now={now}
-      repo="tallgrass/ledger-web"
-      repos={["tallgrass/ledger-web", "tallgrass/ledger-api"]}
-      search=""
-      {...spies}
-    />,
-  );
+  render(<IssuesView data={data} {...unused} {...spies} />);
   return { ...spies, user: userEvent.setup() };
 }
 
@@ -117,6 +119,35 @@ describe("IssuesView", () => {
     await user.click(screen.getByRole("button", { name: "Clear filter" }));
 
     expect(onSearchChange).toHaveBeenCalledExactlyOnceWith("");
+  });
+
+  it("says the list did not load, instead of loading forever", () => {
+    const { rerender } = render(
+      <IssuesView {...unused} data={{ state: "loading" }} />,
+    );
+    expect(screen.getByText("Loading from GitHub")).toBeTruthy();
+
+    rerender(
+      <IssuesView {...unused} data={{ state: "loading" }} problem="load" />,
+    );
+
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Could not load the issues.",
+    );
+    expect(screen.queryByText("Loading from GitHub")).toBeNull();
+  });
+
+  it("keeps the older list under a failure", () => {
+    render(
+      <IssuesView
+        {...unused}
+        data={{ state: "ready", rows, openCount: 14 }}
+        problem="load"
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Saved views/ })).toBeTruthy();
   });
 
   it("has no filter to clear when the repo has no open issues", () => {

@@ -1,6 +1,6 @@
 import { Chip } from "../triage/Chip";
 import { AgentStatusCell } from "./AgentStatusCell";
-import type { IssueRow, NormalizedIssue } from "./core";
+import type { IssueRow, NormalizedIssue } from "@foreman-app/core";
 import { strings } from "./strings";
 
 export interface IssuesTableProps {

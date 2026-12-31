@@ -209,7 +209,7 @@ export default function FixtureApp({ hash }: { hash: string }) {
         now={fixtureNow}
         onOpenJob={() => setShowsJobs(false)}
         onMarkAllRead={() => setIsJobsRead(true)}
-        history={{ count: 151, onShow: ignore }}
+        history={{ count: 40, onShow: ignore }}
       />
     </AppShell>
   );

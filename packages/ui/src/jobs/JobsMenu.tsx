@@ -1,7 +1,7 @@
 import { AnchoredOverlay, Button } from "@primer/react";
 import { type RefObject, useId } from "react";
 import { Chip, type Tone } from "../triage/Chip";
-import type { JobSummary, JobsMenuModel } from "./core";
+import type { JobSummary, JobsMenuModel } from "@foreman-app/core";
 import { strings } from "./strings";
 
 const tones: Record<JobSummary["state"], Tone> = {

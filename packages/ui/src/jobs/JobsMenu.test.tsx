@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { expect, it, vi } from "vitest";
 import { TopBar } from "../shell";
-import type { JobsMenuModel } from "./core";
+import type { JobsMenuModel } from "@foreman-app/core";
 import { JobsMenu, type JobsMenuProps } from "./JobsMenu";
 
 const base = {
@@ -20,7 +20,7 @@ const menu: JobsMenuModel = {
       type: "codeReview",
       state: "running",
       startedAt: "2026-12-13T16:46:12Z",
-      target: { repo: "ledger-web", number: 7, title: "Group payments" },
+      target: { repo: "ledger-web", number: 7, title: "Translate emails" },
     },
   ],
   ended: [
@@ -42,7 +42,7 @@ const menu: JobsMenuModel = {
       elapsedMs: 3_840_000,
       toReview: 1,
       finish: "prOpened",
-      target: { repo: "ledger-web", number: 2, title: "Retry policy" },
+      target: { repo: "ledger-web", number: 2, title: "Report date" },
     },
   ],
   needsReview: { drafts: 1, jobs: 1 },
@@ -92,7 +92,7 @@ it("marks all read and clears the badge on the bell", async () => {
 it("opens the job of the row that is clicked", async () => {
   const onOpenJob = vi.fn();
   const { user } = await openMenu({ onOpenJob });
-  await user.click(screen.getByRole("button", { name: /Retry policy/ }));
+  await user.click(screen.getByRole("button", { name: /Report date/ }));
   expect(onOpenJob).toHaveBeenCalledExactlyOnceWith("resolve-2");
 });
 
@@ -102,17 +102,17 @@ it("says how each job went, for how long and as which profile", async () => {
     .getAllByRole("listitem")
     .map((row) => row.textContent);
   expect(rows).toEqual([
-    "Code reviewrunning1m 48sledger-web #7 · Group paymentsStarted as tallgrass",
+    "Code reviewrunning1m 48sledger-web #7 · Translate emailsStarted as tallgrass",
     "Fixdone53sFix pushed. Review the PR.ledger-web #1 · Fix roundingStarted as tallgrass",
-    "Resolve commentsdone1 to review1h 4mRun finished, PR opened. Review the PR.ledger-web #2 · Retry policyStarted as tallgrass",
+    "Resolve commentsdone1 to review1h 4mRun finished, PR opened. Review the PR.ledger-web #2 · Report dateStarted as tallgrass",
   ]);
   expect(within(dialog).getByText("1 draft across 1 job")).toBeTruthy();
 });
 
 it("offers the history only when the host has one", async () => {
   const onShow = vi.fn();
-  const { user } = await openMenu({ history: { count: 151, onShow } });
-  await user.click(screen.getByRole("button", { name: "Show history (151)" }));
+  const { user } = await openMenu({ history: { count: 40, onShow } });
+  await user.click(screen.getByRole("button", { name: "Show history (40)" }));
   expect(onShow).toHaveBeenCalledOnce();
 });
 

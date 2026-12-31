@@ -1,4 +1,4 @@
-import type { PrRef, RunRef } from "./core";
+import type { PrRef, RunRef } from "@foreman-app/core";
 
 // `isRequired` depends on the PR's base branch, so it needs the PR number.
 const checksQuery = `

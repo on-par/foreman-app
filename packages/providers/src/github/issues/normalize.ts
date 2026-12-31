@@ -1,7 +1,4 @@
-// The integration step exports issues from the core barrel. Then the relative
-// import below becomes "@foreman-app/core".
-import type { Account } from "@foreman-app/core";
-import type { IssueDetail, NormalizedIssue } from "@foreman-app/core";
+import type { Account, IssueDetail, NormalizedIssue } from "@foreman-app/core";
 
 /** GitHub's GraphQL `Actor`. */
 export interface GitHubActor {

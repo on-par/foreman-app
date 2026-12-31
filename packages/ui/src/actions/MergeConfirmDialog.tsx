@@ -1,6 +1,6 @@
 import { CheckIcon, GitMergeIcon, XIcon } from "@primer/octicons-react";
 import { ConfirmDialog, type ConfirmProps } from "./ConfirmDialog";
-import type { MergeReadiness } from "./core";
+import type { MergeReadiness } from "@foreman-app/core";
 import { strings } from "./strings";
 
 export interface MergeConfirmDialogProps

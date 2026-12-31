@@ -1,8 +1,4 @@
-export type Log = (
-  level: "debug" | "warn" | "error",
-  id: string,
-  code: string,
-) => void;
+import type { Log } from "@foreman-app/core";
 
 /** One line per event. Never pass a message body, token or config path. */
 export const log: Log = (level, id, code) => {
