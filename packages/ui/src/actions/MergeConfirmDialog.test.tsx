@@ -181,7 +181,7 @@ describe("MergeConfirmDialog", () => {
         <>
           <RowMenu
             title={pr.title}
-            items={actionMenuItems([], ["merge"], row, {
+            items={actionMenuItems([], ["merge"], row, "merge", {
               merge: () => setIsOpen(true),
             })}
           />

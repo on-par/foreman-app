@@ -29,7 +29,9 @@ export type TriageData =
       updatedAt: string;
       retryAt: string;
     }
-  | { state: "disconnected"; onReconnect: () => void };
+  | { state: "disconnected"; onReconnect: () => void }
+  /** The first load failed, so there is no list to show. */
+  | { state: "failed"; onRetry: () => void };
 
 export interface TriageViewProps extends OptionalFilters {
   data: TriageData;
@@ -65,6 +67,7 @@ export interface TriageViewProps extends OptionalFilters {
 export function TriageView(props: TriageViewProps) {
   const { data, now, filters, onStatClick } = props;
   const view = "view" in data ? data.view : null;
+  const problem = problemOf(data, props.product);
   return (
     <section
       className="fm-triage"
@@ -82,14 +85,14 @@ export function TriageView(props: TriageViewProps) {
             )}
           />
         )}
-        {data.state === "disconnected" ? (
+        {problem ? (
           <StatusBanner
             tone="danger"
-            title={strings.states.disconnected}
-            body={strings.states.disconnectedBody(props.product)}
+            title={problem.title}
+            body={problem.body}
             action={
-              <Button className="fm-accent-button" onClick={data.onReconnect}>
-                {strings.states.reconnect}
+              <Button className="fm-accent-button" onClick={problem.onFix}>
+                {problem.fix}
               </Button>
             }
           />
@@ -100,7 +103,7 @@ export function TriageView(props: TriageViewProps) {
             needsUpdatingCount={view?.needsUpdatingCount ?? 0}
           />
         )}
-        <div className={data.state === "disconnected" ? "fm-faded" : undefined}>
+        <div className={problem ? "fm-faded" : undefined}>
           <SummaryCard
             stats={view && view.stats}
             selected={filters.stat}
@@ -112,21 +115,45 @@ export function TriageView(props: TriageViewProps) {
         {view ? (
           <Groups {...props} view={view} />
         ) : (
-          <Placeholder isFaded={data.state === "disconnected"} />
+          <Placeholder isFaded={problem !== null} note={problem?.note} />
         )}
       </div>
     </section>
   );
 }
 
-function summaryNote(data: TriageData, org: string): string | undefined {
-  if (data.state === "disconnected") return undefined;
-  return data.state === "loading"
-    ? strings.summary.loading
-    : strings.summary.updated(data.updatedAt, org);
+/** Why there is no list, and the one way to get it back. */
+function problemOf(data: TriageData, product: string) {
+  const { states } = strings;
+  switch (data.state) {
+    case "disconnected":
+      return {
+        title: states.disconnected,
+        body: states.disconnectedBody(product),
+        fix: states.reconnect,
+        onFix: data.onReconnect,
+        note: states.returns,
+      };
+    case "failed":
+      return {
+        title: states.failed,
+        body: states.failedBody,
+        fix: states.tryAgain,
+        onFix: data.onRetry,
+      };
+    default:
+      return null;
+  }
 }
 
-function Placeholder({ isFaded }: { isFaded: boolean }) {
+function summaryNote(data: TriageData, org: string): string | undefined {
+  if (data.state === "loading") return strings.summary.loading;
+  return "view" in data
+    ? strings.summary.updated(data.updatedAt, org)
+    : undefined;
+}
+
+function Placeholder({ isFaded, note }: { isFaded: boolean; note?: string }) {
   const groups: GroupName[] = ["broken", "attention"];
   return (
     <>
@@ -143,9 +170,7 @@ function Placeholder({ isFaded }: { isFaded: boolean }) {
           <RowSkeleton />
         </div>
       ))}
-      {isFaded && (
-        <p className="fm-returns fm-muted">{strings.states.returns}</p>
-      )}
+      {note && <p className="fm-returns fm-muted">{note}</p>}
     </>
   );
 }

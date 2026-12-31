@@ -27,7 +27,7 @@ export const githubAccounts = [
 export const harnessLogins = [
   { id: "codex", label: "Codex login" },
   { id: "opencode", label: "OpenCode login" },
-  { id: "claude-code", label: "Claude Code login", status: "signedOut" },
+  { id: "claude-code", label: "Claude Code login" },
   { id: "copilot", label: "Copilot login", status: "unknown" },
 ] as const;
 

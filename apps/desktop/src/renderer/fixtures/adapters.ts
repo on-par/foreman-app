@@ -43,6 +43,8 @@ export function loadTriage(): Promise<TriageResult> {
       });
     case "disconnected":
       return Promise.resolve({ state: "disconnected" });
+    case "failed":
+      return Promise.reject(new Error("Fixture load failure"));
     default:
       return Promise.resolve(ready(fixturePRs));
   }

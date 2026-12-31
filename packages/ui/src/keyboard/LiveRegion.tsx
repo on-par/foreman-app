@@ -41,6 +41,7 @@ function announcement(prev: TriageData, next: TriageData, now: Date): string {
   if (next.state === "loading") return isNewState ? triage.summary.loading : "";
   if (next.state === "disconnected")
     return isNewState ? triage.states.disconnected : "";
+  if (next.state === "failed") return isNewState ? triage.states.failed : "";
 
   const before = "view" in prev ? prev : null;
   const parts: string[] = [];

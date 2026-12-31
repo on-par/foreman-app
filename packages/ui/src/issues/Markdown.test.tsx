@@ -50,6 +50,10 @@ describe("Markdown", () => {
     "[click](data:text/html;base64,PHNjcmlwdD4=)",
     "[click][ref]\n\n[ref]: javascript:alert(1)",
     "![click](javascript:alert(1))",
+    "[click](http://example.com/)",
+    "![click](http://example.com/chart.png)",
+    "http://example.com/click",
+    "<http://example.com/click>",
   ])("shows %s as text without a link", (source) => {
     const container = setup(source);
 

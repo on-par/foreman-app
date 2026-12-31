@@ -68,7 +68,7 @@ function setup(
         />
         <RowMenu
           title={pr.title}
-          items={actionMenuItems([], menu, row, {
+          items={actionMenuItems([], menu, row, "fix", {
             sendAgent: () => setOverlay("jobs"),
             fixInCloud: () => setOverlay("lockedHint"),
           })}
@@ -128,6 +128,26 @@ it("opens the same picker from the overflow menu in a narrow list", async () => 
   expect(sendAgent).toHaveBeenCalledExactlyOnceWith(row, "codeReview");
 });
 
+it.each([
+  ["merge", "Enter"],
+  ["viewRun", ""],
+] as const)(
+  "with %s as main action, Merge shows the key '%s'",
+  async (primary, key) => {
+    render(
+      <RowMenu
+        title={pr.title}
+        items={actionMenuItems([], ["merge"], row, primary, { merge: vi.fn() })}
+      />,
+    );
+    await openMenu(userEvent.setup());
+
+    expect(screen.getByRole("menuitem", { name: "Merge…" }).textContent).toBe(
+      `Merge…${key}`,
+    );
+  },
+);
+
 it("explains the locked cloud item instead of running it", async () => {
   const onConnect = vi.fn();
   const user = setup({ handlers: { fix: vi.fn() }, onConnect }, ["fixInCloud"]);
@@ -161,7 +181,7 @@ it("shows why an action failed and lets the user try again or dismiss it", async
   expect(screen.getByRole("alert").textContent).toContain(
     "GitHub refused: The branch is protected.",
   );
-  await user.click(screen.getByRole("button", { name: "Quick update" }));
+  await user.click(screen.getByRole("button", { name: "Update branch" }));
   expect(quickUpdate).toHaveBeenCalledTimes(1);
   await user.click(screen.getByRole("button", { name: "Dismiss" }));
   expect(onDismissFailure).toHaveBeenCalledTimes(1);
@@ -176,7 +196,7 @@ it("does not start an action twice", async () => {
     entry: { action: "quickUpdate", status: "pending" },
   });
 
-  await user.click(screen.getByRole("button", { name: /Quick update/ }));
+  await user.click(screen.getByRole("button", { name: /Update branch/ }));
 
   expect(quickUpdate).not.toHaveBeenCalled();
 });

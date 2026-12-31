@@ -162,6 +162,7 @@ export function ActionsPage() {
                 entry: state[row.pr.id],
               }),
               row,
+              core.primaryAction(row, capabilities),
               {
                 sendAgent: open("jobs"),
                 viewRun: ignore,

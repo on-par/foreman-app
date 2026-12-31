@@ -51,6 +51,7 @@ export function PRRow({
   roleNotes = [],
 }: PRRowProps) {
   const { pr, role, isFavorite } = row;
+  const branch = `${pr.headBranch} → ${pr.baseBranch} · ${strings.row.by(pr.author.login)}`;
   const Star = isFavorite ? StarFillIcon : StarIcon;
   return (
     <li className="fm-row fm-columns">
@@ -100,8 +101,10 @@ export function PRRow({
       </div>
 
       <div className="fm-cell-branch">
-        {pr.headBranch} → {pr.baseBranch} · {strings.row.by(pr.author.login)}{" "}
-        <span className="fm-additions">+{pr.additions}</span>{" "}
+        <span className="fm-branch fm-truncate" title={branch}>
+          {branch}
+        </span>
+        <span className="fm-additions">+{pr.additions}</span>
         <span className="fm-deletions">−{pr.deletions}</span>
       </div>
 

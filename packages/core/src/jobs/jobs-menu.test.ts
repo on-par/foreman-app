@@ -50,8 +50,8 @@ describe("jobsMenu", () => {
     ["fix", "local", "fixPushed"],
     ["fix", "cloud", "fixPushed"],
     ["implement", "local", "prOpened"],
-    ["resolveComments", "local", "prOpened"],
-    ["codeReview", "local", "prOpened"],
+    ["resolveComments", "local", "commentsResolved"],
+    ["codeReview", "local", "reviewFinished"],
     ["implement", "cloud", null],
   ] as const)("a finished %s run (%s) says %s", (type, where, finish) => {
     expect(jobsMenu([ended({ type, where })]).ended[0]?.finish).toBe(finish);

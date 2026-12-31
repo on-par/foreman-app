@@ -11,6 +11,7 @@ import {
 } from "@primer/octicons-react";
 import { ActionList, ActionMenu, IconButton } from "@primer/react";
 import { Fragment } from "react";
+import { type Intent, keyFor } from "../keyboard/keymap";
 import { strings } from "./strings";
 
 export type RowMenuItem = {
@@ -20,13 +21,16 @@ export type RowMenuItem = {
   dividerBefore?: boolean;
   /** Announced as disabled, while a click still runs it to say why. */
   isLocked?: boolean;
+  /** The shortcut that does the same on a focused row. Its key is shown. */
+  shortcut?: Intent;
 } & ({ href: string } | { onSelect: () => void });
 
 export interface RowMenuHandlers {
   onCopyLink: (row: TriageRow) => void;
   onToggleFavorite: (row: TriageRow) => void;
   onMute: (row: TriageRow) => void;
-  onHideRepo: (row: TriageRow) => void;
+  /** Without it there is no Hide this repo. */
+  onHideRepo?: (row: TriageRow) => void;
 }
 
 /** The items every row has, whatever its group. */
@@ -35,11 +39,13 @@ export function baseMenuItems(
   handlers: RowMenuHandlers,
 ): RowMenuItem[] {
   const { menu } = strings;
+  const { onHideRepo } = handlers;
   return [
     {
       id: "open",
       label: menu.open,
       icon: LinkExternalIcon,
+      shortcut: "open",
       href: row.pr.url,
     },
     {
@@ -52,6 +58,7 @@ export function baseMenuItems(
       id: "favorite",
       label: row.isFavorite ? menu.unfavorite : menu.favorite,
       icon: row.isFavorite ? StarFillIcon : StarIcon,
+      shortcut: "favorite",
       onSelect: () => handlers.onToggleFavorite(row),
     },
     {
@@ -60,13 +67,17 @@ export function baseMenuItems(
       icon: BellSlashIcon,
       onSelect: () => handlers.onMute(row),
     },
-    {
-      id: "hideRepo",
-      label: menu.hideRepo,
-      icon: XIcon,
-      dividerBefore: true,
-      onSelect: () => handlers.onHideRepo(row),
-    },
+    ...(onHideRepo
+      ? [
+          {
+            id: "hideRepo",
+            label: menu.hideRepo,
+            icon: XIcon,
+            dividerBefore: true,
+            onSelect: () => onHideRepo(row),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -88,11 +99,19 @@ export function RowMenu({
       <ActionMenu.Overlay width="medium" align="end">
         <ActionList>
           {items.map((item) => {
-            // A direct child of the item, or Primer does not find its slot.
+            const key = item.shortcut && keyFor(item.shortcut);
+            // Direct children of the item, or Primer does not find their slots.
             const visual = (
               <ActionList.LeadingVisual>
                 <item.icon />
               </ActionList.LeadingVisual>
+            );
+            const hint = key && (
+              <ActionList.TrailingVisual>
+                <kbd aria-hidden className="fm-small">
+                  {key}
+                </kbd>
+              </ActionList.TrailingVisual>
             );
             return (
               <Fragment key={item.id}>
@@ -102,17 +121,21 @@ export function RowMenu({
                     href={item.href}
                     target="_blank"
                     rel="noreferrer"
+                    aria-keyshortcuts={key}
                   >
                     {visual}
                     {item.label}
+                    {hint}
                   </ActionList.LinkItem>
                 ) : (
                   <ActionList.Item
                     onSelect={item.onSelect}
                     aria-disabled={item.isLocked || undefined}
+                    aria-keyshortcuts={key}
                   >
                     {visual}
                     {item.label}
+                    {hint}
                   </ActionList.Item>
                 )}
               </Fragment>

@@ -435,10 +435,16 @@ button.fm-group-toggle {
   color: var(--fgColor-accent);
 }
 .fm-cell-branch {
+  display: flex;
+  gap: 1ch;
+  min-width: 0;
   color: var(--fgColor-muted);
   font-family: var(--fontStack-monospace);
   font-size: var(--text-body-size-small);
-  overflow-wrap: anywhere;
+}
+/* The line counts always show in full, so only the branch gets cut off. */
+.fm-cell-branch > :not(.fm-branch) {
+  flex-shrink: 0;
 }
 .fm-additions {
   color: var(--fgColor-success);

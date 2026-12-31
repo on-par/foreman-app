@@ -30,7 +30,7 @@ export const strings = {
   newChat: "New chat",
   close: "Close",
   intro:
-    'Ask about your PRs. It uses the same AI login as jobs. Its shell is read only. With Settings, Beta, "Let chat take actions" on, it can also update your branches.',
+    "Ask about your PRs. It uses the same AI login as jobs. Its shell is read only. With Settings › Beta › Let chat take actions on, it can also update your branches.",
   try: "Try",
   examples: (repo: string) => [
     "What is blocking this PR?",
@@ -45,7 +45,7 @@ export const strings = {
   notNow: "Not now",
   untilConfirm: "Read only until you confirm. Nothing changes without your OK.",
   readOnly:
-    'Chat is read only. To allow this, turn on Settings, Beta, "Let chat take actions".',
+    "Chat is read-only. To let it take actions, turn on Settings › Beta › Let chat take actions.",
   message: "Message",
   placeholder: (harness: string) =>
     `Ask ${harness}… (Enter to send, Shift+Enter for a new line)`,

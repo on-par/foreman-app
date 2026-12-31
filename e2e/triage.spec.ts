@@ -137,6 +137,40 @@ test("a lost connection comes back with Reconnect", async ({ page }) => {
   await expect(titles(page, "Broken")).toHaveCount(2);
 });
 
+test("a first load that fails says so, and Try again loads the list", async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    location.hash = "#/fixtures/failed";
+  });
+  await page.reload();
+  const problem = group(page, "Something went wrong.");
+  await expect(problem).toBeVisible();
+  await expect(page.locator("li.fm-row")).toHaveCount(0);
+
+  // It fails again, and still offers a way out.
+  await problem.getByRole("button", { name: "Try again" }).click();
+  await expect(problem).toBeVisible();
+
+  await page.evaluate(() => {
+    location.hash = "#/fixtures";
+  });
+  await problem.getByRole("button", { name: "Try again" }).click();
+  await expect(titles(page, "Broken")).toHaveCount(2);
+  await expect(problem).toBeHidden();
+});
+
+test("a refresh that fails keeps the list", async ({ page }) => {
+  await expect(titles(page, "Broken")).toHaveCount(2);
+  const logged = page.waitForEvent("console", (message) =>
+    message.text().includes("triage.load"),
+  );
+  await refreshTo(page, "failed");
+  await logged;
+  await expect(titles(page, "Broken")).toHaveCount(2);
+  await expect(group(page, "Something went wrong.")).toBeHidden();
+});
+
 test("cancelling a merge leaves the row alone, and confirming merges it", async ({
   page,
 }) => {

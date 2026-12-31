@@ -38,6 +38,10 @@ export const keymap: ReadonlyMap<string, Intent> = new Map([
   ["?", "help"],
 ]);
 
+/** The key that runs an intent, as `KeyboardEvent.key`. */
+export const keyFor = (intent: Intent) =>
+  [...keymap].find(([, item]) => item === intent)?.[0];
+
 /** What has focus: a text field, an open menu or dialog, or anything else. */
 export type Place = "field" | "layer" | "page";
 

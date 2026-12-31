@@ -21,7 +21,8 @@ export interface JobsMenuProps {
   anchorRef: RefObject<HTMLElement | null>;
   menu: JobsMenuModel;
   now: Date;
-  onOpenJob: (id: string) => void;
+  /** Without it the rows are not buttons. */
+  onOpenJob?: (id: string) => void;
   onMarkAllRead: () => void;
   history?: { count: number; onShow: () => void };
 }
@@ -38,7 +39,12 @@ export function JobsMenu({
 }: JobsMenuProps) {
   const id = useId();
   const row = (job: JobsMenuModel["active" | "ended"][number]) => (
-    <JobRow key={job.id} job={job} now={now} onOpen={() => onOpenJob(job.id)} />
+    <JobRow
+      key={job.id}
+      job={job}
+      now={now}
+      onOpen={onOpenJob && (() => onOpenJob(job.id))}
+    />
   );
   return (
     <AnchoredOverlay
@@ -103,33 +109,42 @@ function JobRow({
 }: {
   job: JobsMenuModel["active" | "ended"][number];
   now: Date;
-  onOpen: () => void;
+  onOpen?: () => void;
 }) {
   const elapsed = elapsedMs(job, now);
   const { repo, number, title } = job.target;
+  const content = (
+    <>
+      <span className="fm-job-line">
+        <span className="fm-job-type">{strings.types[job.type]}</span>
+        <Chip tone={tones[job.state]}>{strings.states[job.state]}</Chip>
+        {"toReview" in job && job.toReview > 0 && (
+          <Chip tone="accent">{strings.toReview(job.toReview)}</Chip>
+        )}
+        {elapsed !== null && (
+          <span className="fm-job-end">{strings.elapsed(elapsed)}</span>
+        )}
+      </span>
+      {"finish" in job && job.finish && (
+        <span>{strings.finish[job.finish]}</span>
+      )}
+      <span className="fm-job-line">
+        <span className="fm-truncate">
+          {repo} #{number} · {title}
+        </span>
+        <span className="fm-job-end">{strings.startedAs(job.profile)}</span>
+      </span>
+    </>
+  );
   return (
     <li>
-      <button type="button" className="fm-job" onClick={onOpen}>
-        <span className="fm-job-line">
-          <span className="fm-job-type">{strings.types[job.type]}</span>
-          <Chip tone={tones[job.state]}>{strings.states[job.state]}</Chip>
-          {"toReview" in job && job.toReview > 0 && (
-            <Chip tone="accent">{strings.toReview(job.toReview)}</Chip>
-          )}
-          {elapsed !== null && (
-            <span className="fm-job-end">{strings.elapsed(elapsed)}</span>
-          )}
-        </span>
-        {"finish" in job && job.finish && (
-          <span>{strings.finish[job.finish]}</span>
-        )}
-        <span className="fm-job-line">
-          <span className="fm-truncate">
-            {repo} #{number} · {title}
-          </span>
-          <span className="fm-job-end">{strings.startedAs(job.profile)}</span>
-        </span>
-      </button>
+      {onOpen ? (
+        <button type="button" className="fm-job" onClick={onOpen}>
+          {content}
+        </button>
+      ) : (
+        <div className="fm-job">{content}</div>
+      )}
     </li>
   );
 }

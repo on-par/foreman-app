@@ -40,9 +40,6 @@ import { useNavCollapsed } from "./useNavCollapsed";
 const product = "Foreman";
 const repos = [{ owner: org, name: "ledger-web" }, ledgerApi] as const;
 
-/** For controls whose feature does not exist yet, so the screens are complete. */
-const ignore = () => {};
-
 const copy = (text: string) => {
   navigator.clipboard.writeText(text).catch((error: unknown) => {
     log("warn", "clipboard.write", errorCode(error));
@@ -57,8 +54,6 @@ export default function FixtureApp({ hash }: { hash: string }) {
   const [view, setView] = useState<View>("pullRequests");
   const [navCollapsed, toggleNav] = useNavCollapsed();
   const [ui, setUi] = useState(fixtureUiState);
-  const [draftReviews, setDraftReviews] = useState(false);
-  const [autoUpdate, setAutoUpdate] = useState(false);
   const [account, setAccount] = useState("mrivera-dev");
   const [login, setLogin] = useState("codex");
   const [harnessId, setHarnessId] = useState("codex");
@@ -82,12 +77,10 @@ export default function FixtureApp({ hash }: { hash: string }) {
   const harness = harnesses.find(({ id }) => id === harnessId)?.name ?? "";
   const toggleChat = () => setShowsChat(!showsChat);
   const open = (item: View) => () => setView(item);
-  const openItems: Record<NavItem, () => void> = {
+  /** Every control here does something. One without a feature is left out. */
+  const openItems: Partial<Record<NavItem, () => void>> = {
     pullRequests: open("pullRequests"),
     issues: open("issues"),
-    runs: ignore,
-    repos: ignore,
-    settings: ignore,
   };
   const shared = {
     now: fixtureNow,
@@ -102,34 +95,27 @@ export default function FixtureApp({ hash }: { hash: string }) {
         <TopBar
           brand={product}
           org={org}
-          onSwitchOrg={ignore}
           jobsUnread={jobs.unread}
           jobsButtonRef={bell}
           onOpenJobs={() => setShowsJobs(!showsJobs)}
           onOpenChat={toggleChat}
-          onOpenSettings={ignore}
         >
           <AccountSwitcher
             kind="github"
             accounts={withState(githubAccounts, account)}
             onSelect={setAccount}
-            onAdd={ignore}
-            org={org}
-            onSwitchOrg={ignore}
           />
           <AccountSwitcher
             kind="harnessLogin"
             accounts={withState(harnessLogins, login)}
             profile={org}
             onSelect={setLogin}
-            onAdd={ignore}
           />
           <HarnessPicker
             harnesses={harnesses}
             selectedId={harnessId}
             onSelect={setHarnessId}
             onCopy={copy}
-            onAddHarness={ignore}
           />
         </TopBar>
       }
@@ -165,7 +151,6 @@ export default function FixtureApp({ hash }: { hash: string }) {
           tracker={issues.tracker}
           harness={harness}
           onImplement={issues.implement}
-          onAttach={ignore}
         />
       ) : (
         <TriageScreen
@@ -182,18 +167,10 @@ export default function FixtureApp({ hash }: { hash: string }) {
           act={act}
           ci={ci}
           onCopy={copy}
-          onHideRepo={ignore}
           onViewRun={() => setShowsJobs(true)}
           onReconnect={() => {
             location.hash = "#/fixtures";
           }}
-          onSecurity={ignore}
-          onConnect={ignore}
-          onNewIssue={ignore}
-          onAccessClick={ignore}
-          onNeedsUpdatingClick={ignore}
-          draftReviews={{ checked: draftReviews, onChange: setDraftReviews }}
-          autoUpdate={{ checked: autoUpdate, onChange: setAutoUpdate }}
           roleNotes={({ role, isFavorite }) => [
             "everyone",
             ...(role === "reviewer" ? (["collaborator"] as const) : []),
@@ -207,9 +184,7 @@ export default function FixtureApp({ hash }: { hash: string }) {
         anchorRef={bell}
         menu={jobs}
         now={fixtureNow}
-        onOpenJob={() => setShowsJobs(false)}
         onMarkAllRead={() => setIsJobsRead(true)}
-        history={{ count: 40, onShow: ignore }}
       />
     </AppShell>
   );

@@ -9,9 +9,9 @@ const escape = (text: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** Only web links. Anything else, such as `javascript:`, stays plain text. */
+/** Only https, all the main process opens. Anything else stays plain text. */
 const link = (href: string, html: string) =>
-  /^https?:\/\//i.test(href)
+  /^https:\/\//i.test(href)
     ? `<a href="${escape(href)}" target="_blank" rel="noreferrer">${html}</a>`
     : html;
 

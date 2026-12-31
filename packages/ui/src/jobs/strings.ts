@@ -15,6 +15,8 @@ const states: Record<JobSummary["state"], string> = {
 
 const finish: Record<FinishMessage, string> = {
   fixPushed: "Fix pushed. Review the PR.",
+  commentsResolved: "Comments resolved. See the PR.",
+  reviewFinished: "Review finished. See the PR.",
   prOpened: "Run finished, PR opened. Review the PR.",
 };
 

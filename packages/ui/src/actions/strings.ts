@@ -14,7 +14,7 @@ const actions: Record<
 > = {
   fix: "Fix",
   sendAgent: "Send agent",
-  quickUpdate: "Quick update",
+  quickUpdate: "Update branch",
   markReady: "Ready for review",
   viewRun: "View run",
   merge: "Merge",

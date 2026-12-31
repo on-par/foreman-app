@@ -41,7 +41,7 @@ const menu: JobsMenuModel = {
       state: "succeeded",
       elapsedMs: 3_840_000,
       toReview: 1,
-      finish: "prOpened",
+      finish: "commentsResolved",
       target: { repo: "ledger-web", number: 2, title: "Report date" },
     },
   ],
@@ -104,9 +104,15 @@ it("says how each job went, for how long and as which profile", async () => {
   expect(rows).toEqual([
     "Code reviewrunning1m 48sledger-web #7 · Translate emailsStarted as tallgrass",
     "Fixdone53sFix pushed. Review the PR.ledger-web #1 · Fix roundingStarted as tallgrass",
-    "Resolve commentsdone1 to review1h 4mRun finished, PR opened. Review the PR.ledger-web #2 · Report dateStarted as tallgrass",
+    "Resolve commentsdone1 to review1h 4mComments resolved. See the PR.ledger-web #2 · Report dateStarted as tallgrass",
   ]);
   expect(within(dialog).getByText("1 draft across 1 job")).toBeTruthy();
+});
+
+it("has no button on a row when the host cannot open jobs", async () => {
+  const { dialog } = await openMenu({ onOpenJob: undefined });
+  expect(within(dialog).getByText(/Report date/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /Report date/ })).toBeNull();
 });
 
 it("offers the history only when the host has one", async () => {

@@ -1,4 +1,4 @@
-import type { MenuAction, TriageRow } from "@foreman-app/core";
+import type { MenuAction, PrimaryAction, TriageRow } from "@foreman-app/core";
 import {
   GitMergeIcon,
   type Icon,
@@ -26,11 +26,15 @@ export type MenuActionHandlers = Partial<
   Record<MenuAction, (row: TriageRow) => void>
 >;
 
-/** Adds the row's own items to the base ones, above Hide this repo. */
+/**
+ * Adds the row's own items to the base ones, above Hide this repo. The one that
+ * is also the row's `primary` action shows that Enter runs it.
+ */
 export function actionMenuItems(
   base: readonly RowMenuItem[],
   actions: readonly MenuAction[],
   row: TriageRow,
+  primary: PrimaryAction,
   handlers: MenuActionHandlers,
 ): RowMenuItem[] {
   const items = actions.flatMap((action): RowMenuItem[] => {
@@ -43,6 +47,7 @@ export function actionMenuItems(
         icon: icons[action],
         dividerBefore: action === "merge" || action === "fixInCloud",
         isLocked: action === "fixInCloud",
+        shortcut: action === primary ? "primary" : undefined,
         onSelect: () => handler(row),
       },
     ];

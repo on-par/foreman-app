@@ -86,7 +86,7 @@ export interface TriageScreenProps
   act: (request: ActionRequest) => Promise<ActionResult>;
   ci: CiProvider;
   onCopy: (text: string) => void;
-  onHideRepo: (repo: NormalizedPR["repo"]) => void;
+  onHideRepo?: (repo: NormalizedPR["repo"]) => void;
   onViewRun: (row: TriageRow) => void;
   onReconnect: () => void;
   onSecurity?: (row: TriageRow) => void;
@@ -123,10 +123,9 @@ export function TriageScreen({
 }: TriageScreenProps) {
   const { now, product } = viewProps;
   const [list, setList] = useState<LoadedList | null>(null);
-  const [problem, setProblem] = useState<Exclude<
-    TriageResult,
-    { state: "ready" }
-  > | null>(null);
+  const [problem, setProblem] = useState<
+    Exclude<TriageResult, { state: "ready" }> | { state: "failed" } | null
+  >(null);
   /** The row that must not move, and the groups it was in when that began. */
   const [pin, setPin] = useState<{
     id: string | null;
@@ -149,8 +148,18 @@ export function TriageScreen({
     shownGroups.current = groups;
   });
 
-  const loadList = async () => ({ result: await load(), asOf: actions });
+  const loadList = async () => {
+    const asOf = actions;
+    try {
+      return { result: await load(), asOf };
+    } catch (error) {
+      log("warn", "triage.load", errorCode(error));
+      return { result: { state: "failed" } as const, asOf };
+    }
+  };
   const refresh = useLoad("triage.load", "", loadList, ({ result, asOf }) => {
+    // A list that is already on screen stays there.
+    if (result.state === "failed" && list) return;
     if (result.state !== "ready") {
       setProblem(result);
       return;
@@ -173,6 +182,14 @@ export function TriageScreen({
         state: "disconnected",
         onReconnect: () => {
           onReconnect();
+          refresh();
+        },
+      };
+    if (problem?.state === "failed")
+      return {
+        state: "failed",
+        onRetry: () => {
+          setProblem(null);
           refresh();
         },
       };
@@ -289,7 +306,7 @@ export function TriageScreen({
             onToggleFavorite: toggleFavorite,
             onMute: ({ pr }) =>
               onUiChange({ mutes: { ...ui.mutes, [pr.id]: pr.updatedAt } }),
-            onHideRepo: ({ pr }) => onHideRepo(pr.repo),
+            onHideRepo: onHideRepo && (({ pr }) => onHideRepo(pr.repo)),
           });
           return actionMenuItems(
             checksMenuItems(base, row, {
@@ -301,6 +318,7 @@ export function TriageScreen({
               entry: actions[row.pr.id],
             }),
             row,
+            primaryAction(row, capabilities),
             {
               sendAgent: openOverlay("jobs"),
               viewRun: onViewRun,

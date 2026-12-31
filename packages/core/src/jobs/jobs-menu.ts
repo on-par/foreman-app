@@ -25,7 +25,15 @@ export type EndedJob = JobBase & {
 /** What the jobs menu needs to know about a job. */
 export type JobSummary = ActiveJob | EndedJob;
 
-export type FinishMessage = "fixPushed" | "prOpened";
+export type FinishMessage =
+  "fixPushed" | "commentsResolved" | "reviewFinished" | "prOpened";
+
+const finishMessages: Record<JobType, FinishMessage> = {
+  fix: "fixPushed",
+  resolveComments: "commentsResolved",
+  codeReview: "reviewFinished",
+  implement: "prOpened",
+};
 
 export interface JobsMenuModel {
   unread: number;
@@ -34,11 +42,10 @@ export interface JobsMenuModel {
   needsReview: { drafts: number; jobs: number };
 }
 
-/** A local run ends when its PR is open. There is no check phase (ADR 0010). */
+/** A local run has no check phase after its work is done (ADR 0010). */
 function finishMessage({ type, state, where }: EndedJob): FinishMessage | null {
   if (state !== "succeeded") return null;
-  if (type === "fix") return "fixPushed";
-  return where === "local" ? "prOpened" : null;
+  return type === "fix" || where === "local" ? finishMessages[type] : null;
 }
 
 const isEnded = (job: JobSummary): job is EndedJob => "elapsedMs" in job;

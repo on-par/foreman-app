@@ -317,6 +317,33 @@ describe("rows", () => {
 
     expect(onMute.mock.calls.map(([{ pr }]) => pr.number)).toEqual([2]);
   });
+
+  it("shows the shortcuts that work, and only the items the host supports", async () => {
+    const user = setup({
+      data: ready(group("quiet", [quiet(1)])),
+      menuItems: (item) =>
+        baseMenuItems(item, {
+          onMute: ignore,
+          onCopyLink: ignore,
+          onToggleFavorite: ignore,
+        }),
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: "More actions for Change 1" }),
+    );
+
+    expect(
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual([
+      "Open on GitHubo",
+      "Copy link",
+      "Favoritef",
+      "Mute until it changes",
+    ]);
+    // The key is not part of the name.
+    expect(screen.getByRole("menuitem", { name: "Favorite" })).toBeTruthy();
+  });
 });
 
 describe("selection", () => {

@@ -32,7 +32,7 @@ Key choices: Electron 45 + electron-vite 6; npm workspaces, no Turborepo; TypeSc
 |---|---|---|
 | M0 Scaffold | Empty hardened Electron window, monorepo, `npm run verify`, CI runs it, Primer theme | A fresh clone passes `npm run verify` and the Playwright smoke test |
 | M1 PR triage, read-only | GitHub PRs grouped Broken / Needs attention / Nothing, stat cards, tabs, search, favorites, account switcher | You see your real PRs, grouped correctly, and can switch GitHub accounts |
-| M2 PR actions | Quick update (branch behind), Ready for review, Approve, Review, squash Merge, plus checks and Actions run view | Each row's primary action works and fails visibly |
+| M2 PR actions | Update branch (branch behind), Ready for review, Approve, Review, squash Merge, plus checks and Actions run view | Each row's primary action works and fails visibly |
 | M3 Run a harness | Claude Code, Codex and OpenCode run locally on a PR or issue in a worktree and open a PR; issues view; jobs bell | "Implement with <harness>" on an issue ends in a PR that closes it |
 | M4 Queue and chat | Persistent reorderable queue, lanes, resume after sleep or restart, follow-ups, read-only agent chat, local MCP actions | Queue 3 jobs, quit the app mid-run, reopen: it resumes |
 | Later | Pi, Copilot CLI, Grok Build; Azure DevOps; Linear, Jira, ADO boards; Foreman Cloud runner; packaging; auto-queue | |

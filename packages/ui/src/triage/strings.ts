@@ -186,6 +186,9 @@ export const strings = {
     disconnectedBody: (product: string) =>
       `${product} can no longer reach your GitHub account.`,
     reconnect: "Reconnect GitHub",
+    failed: "Something went wrong.",
+    failedBody: "Your pull requests could not be loaded.",
+    tryAgain: "Try again",
     returns: "Your list comes back as soon as GitHub is connected.",
   },
 };
