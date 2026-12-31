@@ -1,0 +1,18 @@
+.fm-connect-code {
+  padding: var(--base-size-8) var(--base-size-16);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+  background-color: var(--bgColor-muted);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-title-size-medium);
+  letter-spacing: 0.1em;
+}
+.fm-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--base-size-8);
+}
+.fm-connect-command {
+  overflow-wrap: anywhere;
+}

@@ -1,25 +1,32 @@
-import type { ProfileStore, UiStateStore } from "@foreman-app/core";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import type { Context } from "../compose";
-import { type ChannelOf, type Handlers, notImplemented } from "../ipc";
+import type { ChannelOf, Handlers } from "../ipc";
+import { openDatabase } from "./database";
+import { migrations } from "./migrations";
+import { createPrCache } from "./pr-cache";
+import { createProfileStore } from "./profiles";
+import { createSettings } from "./settings";
+import { createUiStateStore } from "./ui-state";
 
 export type StoreArea = ReturnType<typeof register>;
 
-/** Stub until the database exists: no profiles, and nothing can be saved. */
-export function register({ log }: Context) {
-  log("debug", "store.register", "NOT_IMPLEMENTED");
+/** Everything the app keeps between launches (ADR 0011). */
+export function register({ log, dataDir }: Pick<Context, "log" | "dataDir">) {
+  mkdirSync(dataDir, { recursive: true });
+  const db = openDatabase(join(dataDir, "foreman.db"), migrations);
+  const settings = createSettings(db, log);
+  const uiState = createUiStateStore(db, log);
+
   const handlers: Handlers<ChannelOf<"uiState">> = {
-    "uiState:get": notImplemented,
-    "uiState:set": notImplemented,
+    "uiState:get": uiState.get,
+    "uiState:set": uiState.set,
   };
-  const profiles: ProfileStore = {
-    list: () => Promise.resolve([]),
-    activeId: () => Promise.resolve(null),
-    mappings: () => Promise.resolve({ repos: {}, owners: {} }),
-    save: notImplemented,
-    remove: notImplemented,
-    setActive: notImplemented,
-    setMappings: notImplemented,
+  return {
+    handlers,
+    profiles: createProfileStore(db, settings, log),
+    uiState,
+    prCache: createPrCache(db, log),
+    settings,
   };
-  const uiState: UiStateStore = { get: notImplemented, set: notImplemented };
-  return { handlers, profiles, uiState };
 }

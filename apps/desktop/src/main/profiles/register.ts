@@ -1,19 +1,35 @@
+import { env } from "node:process";
 import type { Context } from "../compose";
+import type { ChannelOf, Handlers } from "../ipc";
 import type { StoreArea } from "../store/register";
-import { type ChannelOf, type Handlers, notImplemented } from "../ipc";
+import { defaultGhConfigDir } from "./gh";
+import { createProfiles } from "./service";
 
 export type ProfilesArea = ReturnType<typeof register>;
 
-/** Stub until its slice lands. */
-export function register({ log }: Context & { store: StoreArea }) {
-  log("debug", "profiles.register", "NOT_IMPLEMENTED");
+export function register({
+  log,
+  process,
+  send,
+  dataDir,
+  store,
+}: Context & { store: StoreArea }) {
+  const profiles = createProfiles({
+    log,
+    process,
+    send,
+    dataDir,
+    store: store.profiles,
+    clearCache: store.prCache.clear,
+    ghConfigDir: defaultGhConfigDir(env),
+  });
   const handlers: Handlers<ChannelOf<"profiles">> = {
-    "profiles:list": notImplemented,
-    "profiles:create": notImplemented,
-    "profiles:setActive": notImplemented,
-    "profiles:remove": notImplemented,
-    "profiles:connectGitHub": notImplemented,
-    "profiles:cancelConnect": notImplemented,
+    "profiles:list": profiles.list,
+    "profiles:create": profiles.create,
+    "profiles:setActive": profiles.setActive,
+    "profiles:remove": profiles.remove,
+    "profiles:connectGitHub": profiles.connectGitHub,
+    "profiles:cancelConnect": profiles.cancelConnect,
   };
   return { handlers };
 }
