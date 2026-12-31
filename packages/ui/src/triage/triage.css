@@ -1,0 +1,550 @@
+/*
+ * Triage screen layout. Density follows the list's own width, not the window's:
+ * wide above 1200px, medium at 1200px or less.
+ */
+.fm-triage {
+  container: fm-triage / inline-size;
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-medium);
+}
+.fm-triage-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+}
+.fm-triage :is(h2, p) {
+  margin: 0;
+}
+.fm-triage h2 {
+  font-size: var(--text-title-size-small);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* Shared pieces */
+.fm-muted {
+  color: var(--fgColor-muted);
+}
+.fm-small {
+  font-size: var(--text-body-size-small);
+}
+.fm-caps {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.fm-push {
+  margin-inline-start: auto;
+}
+.fm-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  white-space: nowrap;
+}
+.fm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fm-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--base-size-6);
+  min-width: 0;
+}
+.fm-stack > * {
+  max-width: 100%;
+}
+.fm-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fm-card {
+  background-color: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-large);
+}
+.fm-faded {
+  opacity: 0.5;
+}
+
+/* Chips */
+.fm-chip {
+  gap: var(--base-size-4);
+  max-width: 100%;
+  padding-inline: var(--base-size-8);
+}
+.fm-chip svg {
+  flex-shrink: 0;
+}
+.fm-chip .fm-truncate {
+  line-height: var(--base-size-16);
+}
+.fm-chip-neutral {
+  color: var(--fgColor-muted);
+}
+.fm-chip-outline {
+  border-color: var(--fgColor-default);
+}
+.fm-chip-strong {
+  background-color: var(--bgColor-inverse);
+  border-color: var(--bgColor-inverse);
+  color: var(--fgColor-onInverse);
+}
+.fm-chip-danger {
+  background-color: var(--bgColor-danger-muted);
+  border-color: var(--borderColor-danger-muted);
+  color: var(--fgColor-danger);
+}
+.fm-chip-attention {
+  background-color: var(--bgColor-attention-muted);
+  border-color: var(--borderColor-attention-muted);
+  color: var(--fgColor-attention);
+}
+.fm-chip-success {
+  background-color: var(--bgColor-success-muted);
+  border-color: var(--borderColor-success-muted);
+  color: var(--fgColor-success);
+}
+.fm-chip-info {
+  background-color: var(--bgColor-accent-muted);
+  border-color: var(--borderColor-accent-muted);
+  color: var(--fgColor-accent);
+}
+.fm-chip-accent {
+  background-color: var(--fm-accent-wash);
+  border-color: var(--fm-accent-border);
+  color: var(--fm-accent-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fm-pulse {
+    animation: fm-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes fm-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Status colors. Each status also has its own icon and word. */
+.fm-status-broken {
+  color: var(--fgColor-danger);
+}
+.fm-status-needsYou {
+  color: var(--fgColor-attention);
+}
+.fm-status-ready {
+  color: var(--fgColor-success);
+}
+.fm-status-waiting {
+  color: var(--fm-awaiting);
+}
+.fm-status-draft {
+  color: var(--fgColor-muted);
+}
+
+/* Filters */
+.fm-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-12);
+}
+.fm-filter-row,
+.fm-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base-size-8) var(--base-size-12);
+}
+.fm-filter-row-tabs {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--borderColor-muted);
+}
+.fm-filter-controls {
+  padding-block: var(--base-size-4);
+}
+.fm-search {
+  flex: 0 1 340px;
+}
+.fm-tabs {
+  display: flex;
+  align-self: flex-end;
+}
+.fm-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  margin-bottom: -1px;
+  padding: var(--base-size-8) var(--base-size-12);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.fm-tab:hover {
+  border-bottom-color: var(--borderColor-default);
+}
+.fm-tab[aria-pressed="true"] {
+  border-bottom-color: var(--fm-accent);
+  font-weight: var(--base-text-weight-semibold);
+}
+.fm-needs-updating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  height: 26px;
+  padding-inline: var(--base-size-8);
+  background-color: var(--bgColor-attention-muted);
+  border: 1px solid var(--borderColor-attention-muted);
+  border-radius: var(--borderRadius-full);
+  color: var(--fgColor-attention);
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+}
+
+/* Summary */
+.fm-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+  padding: var(--base-size-12) var(--base-size-20) var(--base-size-16);
+}
+.fm-summary-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--base-size-16);
+}
+.fm-summary strong {
+  color: var(--fgColor-default);
+}
+.fm-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--base-size-12);
+}
+.fm-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-4);
+  min-height: 70px;
+  padding: var(--base-size-8) var(--base-size-16);
+  background-color: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-large);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+.fm-stat:disabled {
+  cursor: default;
+}
+.fm-stat:hover:enabled {
+  background-color: var(--bgColor-muted);
+}
+.fm-stat[aria-pressed="true"] {
+  border: 2px solid var(--fgColor-default);
+  /* Takes back the extra border, so selecting a card moves nothing. */
+  padding: 7px 15px;
+}
+.fm-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  margin-inline-start: -4px;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  white-space: nowrap;
+}
+.fm-stat-value {
+  font-size: 26px;
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 32px;
+}
+.fm-stat-dot-draft {
+  /* Lines the ring up with the dots, which sit in a 16px box. */
+  margin: 4px;
+}
+.fm-stat-dot-ready {
+  color: var(--fgColor-success);
+}
+.fm-stat-dot-attention {
+  color: var(--fgColor-danger);
+}
+.fm-stat-dot-awaiting {
+  color: var(--fm-awaiting);
+}
+.fm-stat-dot-stale {
+  color: var(--fgColor-severe);
+}
+
+/* Groups */
+.fm-triage .fm-group-heading {
+  font-size: var(--text-body-size-small);
+}
+.fm-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  width: 100%;
+  min-height: 35px;
+  padding: var(--base-size-4) var(--base-size-20);
+  background-color: var(--bgColor-muted);
+  border: 0;
+  border-radius: 11px 11px 0 0;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--base-text-weight-semibold);
+  text-align: start;
+}
+button.fm-group-toggle {
+  cursor: pointer;
+}
+.fm-group-toggle[aria-expanded="false"] {
+  border-radius: 11px;
+}
+.fm-group-icon-broken {
+  color: var(--fgColor-danger);
+}
+.fm-group-icon-attention {
+  color: var(--fgColor-attention);
+}
+.fm-group-icon-quiet {
+  color: var(--fgColor-muted);
+}
+.fm-show-more {
+  padding: var(--base-size-4) var(--base-size-12);
+  border-top: 1px solid var(--borderColor-muted);
+}
+
+/*
+ * Rows and column headings share one grid. The pull request column is split in
+ * two, so in the medium layout Role can sit beside the repo line.
+ */
+.fm-columns {
+  display: grid;
+  grid-template-columns:
+    28px fit-content(50%) minmax(0, 1fr)
+    150px 150px 142px 76px 240px;
+  grid-template-areas:
+    "select repo   .      role reviewers status updated actions"
+    "select title  title  role reviewers status updated actions"
+    "select branch branch role reviewers status updated actions"
+    "select chips  chips  role reviewers status updated actions"
+    "select .      .      role reviewers status updated actions";
+  /* The last row takes the height that tall side columns need. */
+  grid-template-rows: repeat(4, auto) 1fr;
+  column-gap: var(--base-size-12);
+}
+.fm-cell-select {
+  grid-area: select;
+}
+.fm-cell-repo {
+  grid-area: repo;
+}
+.fm-cell-title {
+  grid-area: title;
+}
+.fm-cell-branch {
+  grid-area: branch;
+}
+.fm-cell-chips {
+  grid-area: chips;
+}
+.fm-cell-role {
+  grid-area: role;
+}
+.fm-cell-reviewers {
+  grid-area: reviewers;
+  min-width: 0;
+}
+.fm-cell-state {
+  display: contents;
+}
+.fm-cell-status {
+  grid-area: status;
+}
+.fm-cell-updated {
+  grid-area: updated;
+}
+.fm-cell-actions {
+  grid-area: actions;
+  justify-self: end;
+}
+
+.fm-column-headings {
+  align-items: center;
+  grid-template-rows: auto;
+  grid-template-areas: "select repo repo role reviewers status updated actions";
+  margin-bottom: calc(-1 * var(--base-size-8));
+  padding-inline: 21px;
+  color: var(--fgColor-muted);
+  font-size: 11.5px;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.fm-row {
+  padding: var(--base-size-12) var(--base-size-20);
+  border-top: 1px solid var(--borderColor-muted);
+}
+.fm-cell-repo {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-6);
+  min-width: 0;
+}
+.fm-row .fm-cell-repo {
+  font-size: var(--text-body-size-small);
+}
+.fm-cell-repo > svg {
+  flex-shrink: 0;
+}
+.fm-star {
+  display: inline-flex;
+  padding: var(--base-size-4);
+  background: none;
+  border: 0;
+  border-radius: var(--borderRadius-medium);
+  color: var(--fgColor-attention);
+  cursor: pointer;
+}
+.fm-star:hover {
+  background-color: var(--bgColor-neutral-muted);
+}
+.fm-cell-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--base-size-6);
+  min-width: 0;
+}
+.fm-title {
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.fm-title:hover {
+  color: var(--fgColor-accent);
+}
+.fm-cell-branch {
+  color: var(--fgColor-muted);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+  overflow-wrap: anywhere;
+}
+.fm-additions {
+  color: var(--fgColor-success);
+}
+.fm-deletions {
+  color: var(--fgColor-danger);
+}
+.fm-cell-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-6);
+  min-width: 0;
+}
+.fm-cell-chips:not(:empty) {
+  margin-top: var(--base-size-8);
+}
+.fm-role-note,
+.fm-row .fm-cell-updated,
+.fm-cell-reviewers > .fm-muted {
+  font-size: var(--text-body-size-small);
+}
+.fm-status-line,
+.fm-comments {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-6);
+  font-size: var(--text-body-size-small);
+}
+.fm-cell-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--base-size-8);
+}
+
+.fm-skeleton > :is(.fm-cell-repo, .fm-cell-title) {
+  margin-bottom: var(--base-size-8);
+}
+
+/* States */
+.fm-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-12);
+  min-height: 48px;
+  padding: var(--base-size-8) var(--base-size-16);
+  border: 1px solid;
+  border-radius: var(--borderRadius-large);
+}
+.fm-banner > svg {
+  flex-shrink: 0;
+}
+.fm-banner > button {
+  margin-inline-start: auto;
+}
+.fm-banner-attention {
+  background-color: var(--bgColor-attention-muted);
+  border-color: var(--borderColor-attention-muted);
+}
+.fm-banner-danger {
+  background-color: var(--bgColor-danger-muted);
+  border-color: var(--borderColor-danger-muted);
+}
+.fm-triage .fm-accent-button {
+  background-color: var(--fm-accent);
+  border-color: var(--fm-accent);
+  color: var(--fm-accent-fg);
+}
+.fm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--base-size-12);
+  padding: var(--base-size-40) var(--base-size-24);
+  text-align: center;
+}
+.fm-returns {
+  text-align: center;
+}
+
+@container fm-triage (width <= 1200px) {
+  .fm-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fm-columns {
+    grid-template-columns:
+      28px fit-content(50%) minmax(0, 1fr)
+      136px 142px 174px;
+    grid-template-areas:
+      "select repo   role   reviewers state actions"
+      "select title  title  reviewers state actions"
+      "select branch branch reviewers state actions"
+      "select chips  chips  reviewers state actions"
+      "select .      .      reviewers state actions";
+    column-gap: var(--base-size-8);
+  }
+  .fm-column-headings {
+    grid-template-areas: "select repo repo reviewers state actions";
+  }
+  .fm-column-headings :is(.fm-cell-role, .fm-cell-updated),
+  .fm-role-note {
+    display: none;
+  }
+  .fm-cell-state {
+    display: flex;
+    flex-direction: column;
+    gap: var(--base-size-6);
+    grid-area: state;
+    min-width: 0;
+  }
+}
