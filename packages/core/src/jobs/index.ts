@@ -7,3 +7,12 @@ export {
   type JobsMenuModel,
   jobsMenu,
 } from "./jobs-menu";
+export type {
+  FixTrigger,
+  Job,
+  JobEvent,
+  JobId,
+  JobRequest,
+  JobRunner,
+  JobState,
+} from "./model";

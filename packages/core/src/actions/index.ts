@@ -18,3 +18,15 @@ export {
   type SecondaryAction,
   secondaryAction,
 } from "./row-actions";
+export {
+  type ActionId,
+  type ActionKind,
+  type ActionRequest,
+  type ActionRule,
+  type Actor,
+  actionCatalog,
+  type Confirm,
+  type ConfirmationSummary,
+  type ReadActionId,
+  type WriteActionId,
+} from "./catalog";

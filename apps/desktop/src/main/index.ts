@@ -8,8 +8,13 @@ import {
   shell,
   type WebContents,
 } from "electron";
-import { createIpcHandler } from "./ipc";
-import { errorCode, log } from "../shared/log";
+import type { Channel } from "../shared/ipc";
+import { addLogSink, errorCode, log } from "../shared/log";
+import { compose } from "./compose";
+import { createIpcHandler, createSend } from "./ipc";
+import { createLogFile } from "./log-file";
+import { createNodeProcess } from "./process/node-process";
+import { createUserPath, testBinDir } from "./process/path";
 import { isAllowedExternalUrl, isSameDocument } from "./urls";
 
 const rendererUrl =
@@ -22,6 +27,11 @@ const startHash =
     ? "#/fixtures"
     : "";
 
+addLogSink(createLogFile(join(app.getPath("logs"), "main.log")));
+
+/** Ends every command the app started, when the app itself ends. */
+const shutdown = new AbortController();
+
 const isRendererUrl = (url: string) => isSameDocument(url, rendererUrl);
 
 /** Our own page may write text to the clipboard, for Copy link. Nothing else. */
@@ -33,6 +43,7 @@ const isAllowedPermission = (contents: WebContents | null, name: string) =>
 function exitOnFatal(id: string) {
   return (error: unknown) => {
     log("error", id, errorCode(error));
+    shutdown.abort();
     app.exit(1);
   };
 }
@@ -83,6 +94,42 @@ app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
 
+app.on("will-quit", () => {
+  shutdown.abort();
+});
+
+function registerIpc() {
+  const userPath = createUserPath({
+    env: process.env,
+    binDir: testBinDir(app.isPackaged, process.env),
+    log,
+  });
+  const handlers = compose(
+    {
+      log,
+      process: createNodeProcess({
+        userPath,
+        env: process.env,
+        shutdown: shutdown.signal,
+        log,
+      }),
+      dataDir: app.getPath("userData"),
+      send: createSend((event, payload) => {
+        for (const window of BrowserWindow.getAllWindows())
+          window.webContents.send(event, payload);
+      }, log),
+    },
+    app.getVersion(),
+  );
+  const handle = <C extends Channel>(channel: C) => {
+    ipcMain.handle(
+      channel,
+      createIpcHandler(channel, isRendererUrl, handlers[channel], log),
+    );
+  };
+  (Object.keys(handlers) as Channel[]).forEach(handle);
+}
+
 void app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler(isAllowedPermission);
   session.defaultSession.setPermissionRequestHandler(
@@ -92,15 +139,7 @@ void app.whenReady().then(() => {
       callback(isAllowed);
     },
   );
-  ipcMain.handle(
-    "app:getVersion",
-    createIpcHandler(
-      "app:getVersion",
-      isRendererUrl,
-      () => app.getVersion(),
-      log,
-    ),
-  );
+  registerIpc();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
