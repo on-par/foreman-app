@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/ui" },
+    { "path": "packages/providers" },
+    { "path": "packages/harnesses" },
+    { "path": "apps/desktop" },
+    { "path": "apps/desktop/tsconfig.renderer.json" },
+    { "path": "tsconfig.tests.json" }
+  ]
+}
