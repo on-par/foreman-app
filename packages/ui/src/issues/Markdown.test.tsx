@@ -54,6 +54,8 @@ describe("Markdown", () => {
     "![click](http://example.com/chart.png)",
     "http://example.com/click",
     "<http://example.com/click>",
+    "[click](https://someone@example.com/)",
+    "[click](https://)",
   ])("shows %s as text without a link", (source) => {
     const container = setup(source);
 

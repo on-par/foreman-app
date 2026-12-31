@@ -1,6 +1,6 @@
 /*
  * Triage screen layout. Density follows the list's own width, not the window's:
- * wide above 1200px, medium at 1200px or less, stacked at 700px or less.
+ * wide above 1200px, medium at 1200px or less, stacked at 760px or less.
  */
 .fm-triage {
   container: fm-triage / inline-size;
@@ -531,7 +531,7 @@ button.fm-group-toggle {
   .fm-columns {
     grid-template-columns:
       28px fit-content(50%) minmax(0, 1fr)
-      136px 142px 174px;
+      136px 112px 208px;
     grid-template-areas:
       "select repo   role   reviewers state actions"
       "select title  title  reviewers state actions"
@@ -554,10 +554,14 @@ button.fm-group-toggle {
     grid-area: state;
     min-width: 0;
   }
+  /* So that Approve… stays on one line with Review. */
+  .fm-row-buttons > :is(a, button) {
+    padding-inline: var(--base-size-8);
+  }
 }
 
 /* Beside an open nav or chat drawer in a small window. */
-@container fm-triage (width <= 700px) {
+@container fm-triage (width <= 760px) {
   .fm-tabs,
   .fm-summary-heading {
     flex-wrap: wrap;
@@ -591,5 +595,12 @@ button.fm-group-toggle {
   }
   .fm-cell-actions {
     justify-self: start;
+  }
+}
+
+/* Between an open nav and chat drawer: keeps a row's buttons on one line. */
+@container fm-triage (width <= 300px) {
+  .fm-cell-actions {
+    grid-column: 1 / -1;
   }
 }

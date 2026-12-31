@@ -9,11 +9,16 @@ const escape = (text: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** Only https, all the main process opens. Anything else stays plain text. */
-const link = (href: string, html: string) =>
-  /^https:\/\//i.test(href)
+/**
+ * Only https without credentials, which is all the main process opens. Anything
+ * else stays plain text.
+ */
+const link = (href: string, html: string) => {
+  const url = /^https:\/\//i.test(href) && URL.parse(href);
+  return url && !url.username && !url.password
     ? `<a href="${escape(href)}" target="_blank" rel="noreferrer">${html}</a>`
     : html;
+};
 
 /**
  * The body comes from strangers, so every renderer that could pass their text

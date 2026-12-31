@@ -40,7 +40,10 @@ export interface RowActionsProps {
   /** The row's entry in the action state. */
   entry?: ActionEntry;
   handlers: RowActionHandlers;
-  /** Then Send agent is in the overflow menu, and Security is left out. */
+  /**
+   * Then Send agent is in the overflow menu, Security is left out, and Approve
+   * has no icon, so that it fits beside Review.
+   */
   isNarrow: boolean;
   /** What is open over this row. The overflow menu opens these too. */
   overlay: RowOverlay | null;
@@ -139,7 +142,7 @@ export function RowActions({
         {secondary === "approve" && approve && (
           <Button
             disabled={isPending}
-            leadingVisual={CheckIcon}
+            leadingVisual={isNarrow ? undefined : CheckIcon}
             onClick={() => approve(row)}
           >
             {strings.actions.approve}

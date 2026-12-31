@@ -160,6 +160,21 @@ test("a first load that fails says so, and Try again loads the list", async ({
   await expect(problem).toBeHidden();
 });
 
+test("a first load that is rate limited offers Try again", async ({ page }) => {
+  await page.evaluate(() => {
+    location.hash = "#/fixtures/rateLimited";
+  });
+  await page.reload();
+  const problem = group(page, "Something went wrong.");
+  await expect(problem).toBeVisible();
+
+  await page.evaluate(() => {
+    location.hash = "#/fixtures";
+  });
+  await problem.getByRole("button", { name: "Try again" }).click();
+  await expect(titles(page, "Broken")).toHaveCount(2);
+});
+
 test("a refresh that fails keeps the list", async ({ page }) => {
   await expect(titles(page, "Broken")).toHaveCount(2);
   const logged = page.waitForEvent("console", (message) =>
@@ -375,6 +390,41 @@ test("implementing an issue shows its run in the list", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("Queued");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("row", { name: title })).toContainText("Queued");
+});
+
+test("Approve… stays beside Review with the nav and chat open", async ({
+  app,
+  page,
+}) => {
+  const asked = row(page, "Send a digest when an export finishes");
+  const top = async (name: string) =>
+    (await asked.getByRole("button", { name, exact: true }).boundingBox())?.y;
+  const isRoleCutOff = () =>
+    asked
+      .getByText("Reviewer", { exact: true })
+      .evaluate((label) => label.scrollWidth > label.clientWidth);
+  await expect(asked).toBeVisible();
+
+  const checkWidths = async (panels: string) => {
+    for (const width of [900, 1024, 1200, 1280, 1366, 1440]) {
+      await setWidth(app, page, width);
+      await expect
+        .poll(
+          async () => (await top("Approve…")) === (await top("Review")),
+          `${panels}, ${width} px`,
+        )
+        .toBe(true);
+      if (width > 900)
+        expect(await isRoleCutOff(), `${panels}, ${width} px`).toBe(false);
+      expect(await overflowing(page), `${panels}, ${width} px`).toEqual([]);
+    }
+  };
+  await checkWidths("no panels");
+  await page.keyboard.press("[");
+  await checkWidths("nav");
+  await page.keyboard.press("c");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await checkWidths("nav and chat");
 });
 
 for (const colorScheme of ["light", "dark"] as const)

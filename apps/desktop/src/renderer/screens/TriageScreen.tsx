@@ -185,7 +185,8 @@ export function TriageScreen({
           refresh();
         },
       };
-    if (problem?.state === "failed")
+    // Also a rate limit, whose own banner needs a list under it.
+    if (problem?.state === "failed" || (problem && !list))
       return {
         state: "failed",
         onRetry: () => {
