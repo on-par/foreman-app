@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "package:mac": "electron-vite build && electron-builder --mac dmg --arm64 --publish never"
+    "package:mac": "electron-vite build && electron-builder --config electron-builder.config.ts --mac dmg --arm64 --publish never"
   },
   "dependencies": {
     "@foreman-app/core": "*",
