@@ -1,6 +1,5 @@
-import type { ActionFailure } from "@foreman-app/core";
+import type { ActionFailure, IssueDetail } from "@foreman-app/core";
 import { duration } from "../triage/strings";
-import type { IssueDetail } from "./core";
 
 const state: Record<IssueDetail["state"], string> = {
   open: "Open",
@@ -14,6 +13,10 @@ export const strings = {
   count: (n: number, repo: string) =>
     `${n} open ${n === 1 ? "issue" : "issues"} in ${repo}`,
   loading: "Loading from GitHub",
+  problems: {
+    load: "Could not load the issues. Refresh to try again.",
+    open: "Could not open the issue. Try again.",
+  },
   search: "Filter by title, label, assignee…",
   refresh: "Refresh",
   empty: "Nothing open",

@@ -23,42 +23,42 @@ const done = (elapsedMs: number, toReview: number) => ({
 /** 24 drafts across 8 jobs, and a Fix that leaves no drafts. */
 export const fixtureEndedJobs: EndedJob[] = [
   {
-    ...job("fix", 214, "Fix rounding on invoice totals"),
+    ...job("fix", 214, "Fix rounding in report totals"),
     ...done(108 * SECOND, 0),
     unread: true,
   },
   {
-    ...job("resolveComments", 226, "Split the invoice export tests by format"),
+    ...job("resolveComments", 226, "Add an audit log to exports"),
     ...done(53 * SECOND, 2),
     unread: true,
   },
   {
-    ...job("resolveComments", 221, "Move the payments client to the new API"),
+    ...job("resolveComments", 221, "Round the chart axis labels"),
     ...done(30 * SECOND, 2),
   },
   {
-    ...job("resolveComments", 219, "Cover the settings readers"),
+    ...job("resolveComments", 229, "Sort saved views by name"),
     ...done(96 * SECOND, 1),
     profile: "mrivera-dev",
   },
   {
-    ...job("resolveComments", 217, "Describe how funding works today in tests"),
+    ...job("resolveComments", 217, "Shorten long category names"),
     ...done(28 * SECOND, 1),
   },
   {
-    ...job("codeReview", 231, "Email receipt when a payment clears"),
+    ...job("codeReview", 231, "Send a digest when an export finishes"),
     ...done(155 * SECOND, 9),
   },
   {
-    ...job("resolveComments", 205, "Tests for the retry policy"),
+    ...job("resolveComments", 205, "Show the report date in the header"),
     ...done(86 * SECOND, 1),
   },
   {
-    ...job("codeReview", 202, "Fix the flaky start up test"),
+    ...job("codeReview", 202, "Remember the selected currency"),
     ...done(125 * SECOND, 4),
   },
   {
-    ...job("codeReview", 198, "Show the due date on the invoice list"),
+    ...job("codeReview", 198, "Add a print layout for reports"),
     ...done(64 * MINUTE, 4),
   },
 ];
@@ -75,7 +75,7 @@ export const fixtureActiveJobs: ActiveJob[] = [
     startedAt: ago(12 * MINUTE),
   },
   {
-    ...job("codeReview", 228, "Group payments by customer"),
+    ...job("codeReview", 218, "Translate export emails"),
     state: "queued",
   },
 ];

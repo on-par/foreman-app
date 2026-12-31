@@ -1,4 +1,4 @@
-import { SearchIcon, SyncIcon } from "@primer/octicons-react";
+import { SearchIcon, SyncIcon, XCircleFillIcon } from "@primer/octicons-react";
 import {
   ActionList,
   ActionMenu,
@@ -8,7 +8,7 @@ import {
 } from "@primer/react";
 import type { ReactNode } from "react";
 import { EmptyState } from "../triage/EmptyState";
-import type { IssueRow } from "./core";
+import type { IssueRow } from "@foreman-app/core";
 import { IssuesTable, type IssuesTableProps } from "./IssuesTable";
 import { strings } from "./strings";
 
@@ -24,6 +24,8 @@ export type IssuesData =
 
 export interface IssuesViewProps extends Omit<IssuesTableProps, "rows"> {
   data: IssuesData;
+  /** What went wrong last. An older list stays under it. */
+  problem?: keyof typeof strings.problems | null;
   /** As `owner/name`. */
   repo: string;
   repos: readonly string[];
@@ -37,6 +39,7 @@ export interface IssuesViewProps extends Omit<IssuesTableProps, "rows"> {
 
 export function IssuesView({
   data,
+  problem,
   repo,
   repos,
   onRepoChange,
@@ -46,11 +49,12 @@ export function IssuesView({
   leading,
   ...table
 }: IssuesViewProps) {
+  const isLoading = data.state === "loading" && problem !== "load";
   return (
     <section
       className="fm-issues"
       aria-label={strings.issues}
-      aria-busy={data.state === "loading"}
+      aria-busy={isLoading}
     >
       <div className="fm-filter-row">
         {leading}
@@ -89,18 +93,25 @@ export function IssuesView({
               </ActionList>
             </ActionMenu.Overlay>
           </ActionMenu>
-          <p className="fm-muted fm-small">
-            {data.state === "loading"
-              ? strings.loading
-              : strings.count(data.openCount, repo)}
-          </p>
+          {isLoading && <p className="fm-muted fm-small">{strings.loading}</p>}
+          {data.state === "ready" && (
+            <p className="fm-muted fm-small">
+              {strings.count(data.openCount, repo)}
+            </p>
+          )}
+          {problem && (
+            <p role="alert" className="fm-action-error">
+              <XCircleFillIcon /> {strings.problems[problem]}
+            </p>
+          )}
         </div>
-        {data.state === "loading" ? (
+        {isLoading && (
           <div className="fm-issues-loading">
             <Spinner srText={null} />
           </div>
-        ) : (
-          data.rows.length > 0 && <IssuesTable {...table} rows={data.rows} />
+        )}
+        {data.state === "ready" && data.rows.length > 0 && (
+          <IssuesTable {...table} rows={data.rows} />
         )}
       </div>
 

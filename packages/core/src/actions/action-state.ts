@@ -25,8 +25,11 @@ export type ActionEvent =
   | { type: "started"; prId: string; action: TrackedAction }
   | { type: "finished"; prId: string; result: ActionResult }
   | { type: "dismissed"; prId: string }
-  /** Fresh data arrived, so it now shows what the finished actions did. */
-  | { type: "refreshed" };
+  /**
+   * Fresh data arrived. `asOf` is the state when it was asked for: an action that
+   * finished later is not in the data yet, so its row keeps saying it is done.
+   */
+  | { type: "refreshed"; asOf: ActionState };
 
 export function actionState(
   state: ActionState,
@@ -34,7 +37,10 @@ export function actionState(
 ): ActionState {
   if (event.type === "refreshed")
     return Object.fromEntries(
-      Object.entries(state).filter(([, { status }]) => status !== "done"),
+      Object.entries(state).filter(
+        ([prId, entry]) =>
+          entry.status !== "done" || event.asOf[prId] !== entry,
+      ),
     );
 
   const { [event.prId]: entry, ...others } = state;

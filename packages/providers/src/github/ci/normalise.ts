@@ -1,5 +1,4 @@
-import type { Log } from "@foreman-app/core";
-import type { CheckRun, CheckState, WorkflowRun } from "./core";
+import type { CheckRun, CheckState, Log, WorkflowRun } from "@foreman-app/core";
 
 /** GitHub's check conclusions, check statuses and commit status states. */
 const states: Readonly<Record<string, CheckState>> = {

@@ -67,7 +67,7 @@ describe("actionState", () => {
       start("a", "merge"),
       finish("a", refusal),
       start("b", "approve"),
-      { type: "refreshed" },
+      { type: "refreshed", asOf: {} },
     );
     expect(failed).toEqual({
       a: {
@@ -98,11 +98,16 @@ describe("actionState", () => {
   });
 
   it("drops a finished action once a refresh shows its effect", () => {
-    expect(
-      after(start("a", "merge"), finish("a", { ok: true }), {
-        type: "refreshed",
-      }),
-    ).toEqual({});
+    const done = after(start("a", "merge"), finish("a", { ok: true }));
+
+    expect(actionState(done, { type: "refreshed", asOf: done })).toEqual({});
+  });
+
+  it("keeps an action that finished after the refresh was asked for", () => {
+    const asOf = after(start("a", "merge"));
+    const done = actionState(asOf, finish("a", { ok: true }));
+
+    expect(actionState(done, { type: "refreshed", asOf })).toEqual(done);
   });
 
   it("ignores a result for an action it is not waiting for", () => {

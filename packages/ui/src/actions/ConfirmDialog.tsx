@@ -1,14 +1,12 @@
-import type { NormalizedPR } from "@foreman-app/core";
+import type {
+  ActionEntry,
+  NormalizedPR,
+  TrackedAction,
+} from "@foreman-app/core";
 import { type Icon, XCircleFillIcon } from "@primer/octicons-react";
 import { Dialog } from "@primer/react";
-import {
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import type { ActionEntry, TrackedAction } from "./core";
+import { type ReactNode, useRef, useState } from "react";
+import { FocusOrigin } from "../FocusOrigin";
 import { strings } from "./strings";
 
 export interface ConfirmProps {
@@ -22,18 +20,6 @@ export interface ConfirmProps {
   onCancel: () => void;
   /** Reload the PR and dismiss the failure. */
   onRefresh: () => void;
-}
-
-/**
- * Remembers what had focus before the dialog. Its effect runs after a closing
- * overflow menu gives focus back to its button, and before the dialog takes it.
- */
-function FocusOrigin({ target }: { target: RefObject<HTMLElement | null> }) {
-  useEffect(() => {
-    if (document.activeElement instanceof HTMLElement)
-      target.current ??= document.activeElement;
-  }, [target]);
-  return null;
 }
 
 /** The card for an action that always confirms. Focus starts on Cancel. */

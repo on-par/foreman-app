@@ -1,6 +1,6 @@
 import { ActionList, ActionMenu } from "@primer/react";
 import { type RefObject, useId } from "react";
-import type { JobType } from "./core";
+import type { JobType } from "@foreman-app/core";
 import { strings } from "./strings";
 
 const jobs: readonly JobType[] = [

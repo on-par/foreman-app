@@ -1,5 +1,4 @@
-import type { ActionFailure } from "@foreman-app/core";
-import type { CheckState } from "./core";
+import type { ActionFailure, CheckState } from "@foreman-app/core";
 
 const states: Record<CheckState, string> = {
   failing: "Failing",

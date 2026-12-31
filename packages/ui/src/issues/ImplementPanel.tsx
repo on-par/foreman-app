@@ -1,8 +1,7 @@
-import type { ActionResult } from "@foreman-app/core";
+import type { ActionResult, AgentStatus } from "@foreman-app/core";
 import { SparkleFillIcon } from "@primer/octicons-react";
 import { Button, Textarea } from "@primer/react";
 import { useId, useState } from "react";
-import type { AgentStatus } from "./core";
 import { strings } from "./strings";
 import { FailureNote, useSubmit } from "./useSubmit";
 

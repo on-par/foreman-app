@@ -18,6 +18,8 @@ export type RowMenuItem = {
   label: string;
   icon: Icon;
   dividerBefore?: boolean;
+  /** Announced as disabled, while a click still runs it to say why. */
+  isLocked?: boolean;
 } & ({ href: string } | { onSelect: () => void });
 
 export interface RowMenuHandlers {
@@ -105,7 +107,10 @@ export function RowMenu({
                     {item.label}
                   </ActionList.LinkItem>
                 ) : (
-                  <ActionList.Item onSelect={item.onSelect}>
+                  <ActionList.Item
+                    onSelect={item.onSelect}
+                    aria-disabled={item.isLocked || undefined}
+                  >
                     {visual}
                     {item.label}
                   </ActionList.Item>

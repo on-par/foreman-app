@@ -149,7 +149,8 @@ export function TriageScreen({
     shownGroups.current = groups;
   });
 
-  const refresh = useLoad("triage.load", "", load, (result) => {
+  const loadList = async () => ({ result: await load(), asOf: actions });
+  const refresh = useLoad("triage.load", "", loadList, ({ result, asOf }) => {
     if (result.state !== "ready") {
       setProblem(result);
       return;
@@ -157,7 +158,7 @@ export function TriageScreen({
     setPin({ id: keyboard.pinnedId(), groups: shownGroups.current });
     setList(result);
     setProblem(null);
-    dispatch({ type: "refreshed" });
+    dispatch({ type: "refreshed", asOf });
   });
 
   /** A new filter or order is the user's own move, so it ends the pin. */

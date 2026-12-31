@@ -1,4 +1,9 @@
-import type { NormalizedPR, TriageRow } from "@foreman-app/core";
+import type {
+  CheckRun,
+  NormalizedPR,
+  TriageRow,
+  WorkflowRun,
+} from "@foreman-app/core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -6,7 +11,6 @@ import { describe, expect, it, vi } from "vitest";
 import { RowMenu } from "../triage";
 import { ChecksPanel, type ChecksPanelProps } from "./ChecksPanel";
 import { checksMenuItems } from "./checksMenuItems";
-import type { CheckRun, WorkflowRun } from "./core";
 
 const pr: NormalizedPR = {
   id: "pr-214",

@@ -16,7 +16,7 @@ import {
   ShortcutDialog,
   useTriageKeyboard,
 } from "@foreman-app/ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { errorCode, log } from "../../shared/log";
 import { useLoad } from "./useLoad";
 
@@ -62,16 +62,34 @@ export function IssuesScreen({
 }: IssuesScreenProps) {
   const [repo, setRepo] = useState(repos[0]);
   const [page, setPage] = useState<IssuePage | null>(null);
+  const [problem, setProblem] = useState<IssuesViewProps["problem"]>(null);
   const [search, setSearch] = useState("");
   const [issue, setIssue] = useState<Issue | null>(null);
   const [showsShortcuts, setShowsShortcuts] = useState(false);
 
-  const refresh = useLoad(
+  /** Counts opens, so a slow issue never replaces one asked for later. */
+  const newestOpen = useRef(0);
+
+  const load = useLoad(
     "issues.load",
     nameOf(repo),
-    () => tracker.listIssues({ repo }),
-    setPage,
+    async () => {
+      try {
+        return await tracker.listIssues({ repo });
+      } catch (error) {
+        log("warn", "issues.load", errorCode(error));
+        return null;
+      }
+    },
+    (next) => {
+      if (next) setPage(next);
+      setProblem(next ? null : "load");
+    },
   );
+  const refresh = () => {
+    setProblem(null);
+    load();
+  };
   // Issues have no rows for the shortcuts to act on, only the shared keys.
   const keyboard = useTriageKeyboard({
     data: { state: "loading" },
@@ -87,10 +105,14 @@ export function IssuesScreen({
   });
 
   const open = async (ref: NormalizedIssue) => {
+    const request = ++newestOpen.current;
+    setProblem(null);
     try {
-      setIssue(await tracker.getIssue(ref));
+      const opened = await tracker.getIssue(ref);
+      if (request === newestOpen.current) setIssue(opened);
     } catch (error) {
       log("warn", "issues.open", errorCode(error));
+      if (request === newestOpen.current) setProblem("open");
     }
   };
   const comment = async (ref: Issue, body: string): Promise<ActionResult> => {
@@ -130,14 +152,17 @@ export function IssuesScreen({
               }
             : { state: "loading" }
         }
+        problem={problem}
         now={now}
         repo={nameOf(repo)}
         repos={repos.map(nameOf)}
         onRepoChange={(name) => {
           const next = repos.find((item) => nameOf(item) === name);
           if (!next || next === repo) return;
+          newestOpen.current++;
           setRepo(next);
           setPage(null);
+          setProblem(null);
         }}
         search={search}
         onSearchChange={setSearch}

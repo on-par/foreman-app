@@ -1,43 +1,21 @@
-import type { TriageRow } from "@foreman-app/core";
+import type { MenuAction, TriageRow } from "@foreman-app/core";
 import {
   GitMergeIcon,
   type Icon,
-  type IconProps,
   LockIcon,
   PlayIcon,
   SparkleFillIcon,
   SyncIcon,
 } from "@primer/octicons-react";
-import { useEffect, useRef } from "react";
 import type { RowMenuItem } from "../triage";
-import type { MenuAction } from "./core";
 import { strings } from "./strings";
-
-/**
- * Marks its menu item as disabled for assistive technology, while a click still
- * opens the hint. `RowMenuItem` has no field for this, and `RowMenu` belongs to
- * the triage folder.
- */
-function LockedItemIcon(props: IconProps) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    ref.current
-      ?.closest('[role="menuitem"]')
-      ?.setAttribute("aria-disabled", "true");
-  }, []);
-  return (
-    <span ref={ref}>
-      <LockIcon {...props} />
-    </span>
-  );
-}
 
 const icons: Record<MenuAction, Icon> = {
   sendAgent: SparkleFillIcon,
   viewRun: PlayIcon,
   quickUpdate: SyncIcon,
   merge: GitMergeIcon,
-  fixInCloud: LockedItemIcon,
+  fixInCloud: LockIcon,
 };
 
 /**
@@ -64,6 +42,7 @@ export function actionMenuItems(
         label: strings.menu[action],
         icon: icons[action],
         dividerBefore: action === "merge" || action === "fixInCloud",
+        isLocked: action === "fixInCloud",
         onSelect: () => handler(row),
       },
     ];

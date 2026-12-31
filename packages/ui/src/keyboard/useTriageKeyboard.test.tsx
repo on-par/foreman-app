@@ -114,6 +114,7 @@ function setup(first: TriageData = twoGroups, collapsed: GroupName[] = []) {
       search: "",
     });
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [doneId, setDoneId] = useState("");
     const [isChatOpen, setChatOpen] = useState(false);
     const [isHelpOpen, setHelpOpen] = useState(false);
     update = setData;
@@ -155,11 +156,25 @@ function setup(first: TriageData = twoGroups, collapsed: GroupName[] = []) {
                 onHideRepo: () => {},
               })
             }
-            renderActions={({ pr }) => (
-              <button type="button" onClick={() => calls.primary(pr.id)}>
-                Fix {pr.number}
-              </button>
-            )}
+            renderActions={({ pr }) =>
+              // Fix goes away once pressed, as it does when it has worked.
+              doneId === pr.id ? (
+                "Fix queued"
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      calls.primary(pr.id);
+                      setDoneId(pr.id);
+                    }}
+                  >
+                    Fix {pr.number}
+                  </button>
+                  <button type="button">Approve {pr.number}</button>
+                </>
+              )
+            }
           />
         </div>
         {isChatOpen && <aside aria-label="Chat" />}
@@ -205,16 +220,19 @@ describe("moving between rows", () => {
     expect(focused()).toBe(rowOf(3));
   });
 
-  it("makes the rows one tab stop, at the row used last", async () => {
+  it("makes the rows one tab stop, then the row's action without a key", async () => {
     const { user } = setup();
     await user.keyboard("jj");
     expect(focused()).toBe(rowOf(2));
 
     await user.tab();
-    // The next stop is the next group's heading, not a control in the row.
+    expect(focused()).toBe(screen.getByRole("button", { name: "Approve 2" }));
+    await user.tab();
+    // The next stop is the next group's heading, not another control or row.
     expect(focused()?.textContent).toMatch(/^Nothing for you/);
     await user.tab();
     expect(focused()).toBe(document.body);
+    await user.tab({ shift: true });
     await user.tab({ shift: true });
     await user.tab({ shift: true });
     expect(focused()).toBe(rowOf(2));
@@ -238,6 +256,15 @@ describe("moving between rows", () => {
 
     expect(calls.mute).toHaveBeenCalledWith("pr-2");
     expect(focused()).toBe(rowOf(3));
+  });
+
+  it("moves to the row when its focused button goes away", async () => {
+    const { user, calls } = setup();
+
+    await user.click(screen.getByRole("button", { name: "Fix 2" }));
+
+    expect(calls.primary.mock.calls).toEqual([["pr-2"]]);
+    expect(focused()).toBe(rowOf(2));
   });
 
   it("moves to the last row when a refresh removes the focused last row", () => {

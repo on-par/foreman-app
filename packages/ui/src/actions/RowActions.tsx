@@ -1,4 +1,10 @@
-import type { TriageRow } from "@foreman-app/core";
+import type {
+  ActionEntry,
+  JobType,
+  PrimaryAction,
+  SecondaryAction,
+  TriageRow,
+} from "@foreman-app/core";
 import {
   CheckIcon,
   GitMergeIcon,
@@ -9,12 +15,6 @@ import {
 } from "@primer/octicons-react";
 import { Button, IconButton, LinkButton } from "@primer/react";
 import { useRef } from "react";
-import type {
-  ActionEntry,
-  JobType,
-  PrimaryAction,
-  SecondaryAction,
-} from "./core";
 import { JobPicker } from "./JobPicker";
 import { LockedHint } from "./LockedHint";
 import { strings } from "./strings";

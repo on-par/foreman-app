@@ -148,7 +148,7 @@ export function ActionsPage() {
             view: { ...view, groups: core.applyActions(view.groups, state) },
             updatedAt: fixtureNow.toISOString(),
           }}
-          onRefresh={() => dispatch({ type: "refreshed" })}
+          onRefresh={() => dispatch({ type: "refreshed", asOf: state })}
           menuItems={(row) =>
             ui.actionMenuItems(
               baseMenuItems(row, {

@@ -44,7 +44,7 @@ export function JobsPage() {
         now={fixtureNow}
         onOpenJob={(id) => setLastAction(`open ${id}`)}
         onMarkAllRead={() => setIsRead(true)}
-        history={{ count: 151, onShow: () => setLastAction("show history") }}
+        history={{ count: 40, onShow: () => setLastAction("show history") }}
       />
       <Stack padding="normal">
         <SegmentedControl aria-label="Scenario">

@@ -6,7 +6,7 @@ import type {
   PrimaryAction,
   SecondaryAction,
   TrackedAction,
-} from "./core";
+} from "@foreman-app/core";
 
 const actions: Record<
   Exclude<PrimaryAction, "open"> | SecondaryAction | "security",

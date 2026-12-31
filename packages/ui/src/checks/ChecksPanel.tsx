@@ -1,4 +1,10 @@
-import type { ActionFailure, NormalizedPR } from "@foreman-app/core";
+import type {
+  ActionFailure,
+  CheckRun,
+  CheckState,
+  NormalizedPR,
+  WorkflowRun,
+} from "@foreman-app/core";
 import {
   CheckCircleFillIcon,
   CircleSlashIcon,
@@ -9,8 +15,8 @@ import {
   XCircleFillIcon,
 } from "@primer/octicons-react";
 import { Button, Dialog, Label, Link, Spinner } from "@primer/react";
-import { type RefObject, useEffect, useRef } from "react";
-import type { CheckRun, CheckState, WorkflowRun } from "./core";
+import { useRef } from "react";
+import { FocusOrigin } from "../FocusOrigin";
 import { strings } from "./strings";
 
 export type ChecksData =
@@ -69,18 +75,6 @@ function rerunnableRuns(data: ChecksData): readonly WorkflowRun[] {
     ({ id, isRerunnable }) =>
       isRerunnable && failing.some(({ workflow }) => workflow?.runId === id),
   );
-}
-
-/**
- * Remembers what had focus before the dialog. Its effect runs after a closing
- * overflow menu gives focus back to its button, and before the dialog takes it.
- */
-function FocusOrigin({ target }: { target: RefObject<HTMLElement | null> }) {
-  useEffect(() => {
-    if (document.activeElement instanceof HTMLElement)
-      target.current ??= document.activeElement;
-  }, [target]);
-  return null;
 }
 
 function CheckItem({ check }: { check: CheckRun }) {

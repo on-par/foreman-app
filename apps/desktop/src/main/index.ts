@@ -1,6 +1,13 @@
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { app, BrowserWindow, ipcMain, session, shell } from "electron";
+import {
+  app,
+  BrowserWindow,
+  ipcMain,
+  session,
+  shell,
+  type WebContents,
+} from "electron";
 import { createIpcHandler } from "./ipc";
 import { errorCode, log } from "../shared/log";
 import { isAllowedExternalUrl, isSameDocument } from "./urls";
@@ -16,6 +23,12 @@ const startHash =
     : "";
 
 const isRendererUrl = (url: string) => isSameDocument(url, rendererUrl);
+
+/** Our own page may write text to the clipboard, for Copy link. Nothing else. */
+const isAllowedPermission = (contents: WebContents | null, name: string) =>
+  name === "clipboard-sanitized-write" &&
+  contents !== null &&
+  isRendererUrl(contents.getURL());
 
 function exitOnFatal(id: string) {
   return (error: unknown) => {
@@ -71,9 +84,12 @@ app.on("window-all-closed", () => {
 });
 
 void app.whenReady().then(() => {
+  session.defaultSession.setPermissionCheckHandler(isAllowedPermission);
   session.defaultSession.setPermissionRequestHandler(
-    (_contents, _permission, callback) => {
-      callback(false);
+    (contents, permission, callback) => {
+      const isAllowed = isAllowedPermission(contents, permission);
+      if (!isAllowed) log("warn", `permission.${permission}`, "DENIED");
+      callback(isAllowed);
     },
   );
   ipcMain.handle(

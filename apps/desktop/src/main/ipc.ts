@@ -1,10 +1,11 @@
+import type { Log } from "@foreman-app/core";
 import {
   type Args,
   type Channel,
   ipcContract,
   type Result,
 } from "../shared/ipc";
-import { errorCode, type Log } from "../shared/log";
+import { errorCode } from "../shared/log";
 
 interface IpcEvent {
   senderFrame: { url: string } | null;

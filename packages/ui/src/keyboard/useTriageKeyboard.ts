@@ -33,7 +33,8 @@ export interface TriageKeyboard {
 }
 
 /**
- * Runs the triage shortcuts and makes the rows one tab stop. A row shortcut
+ * Runs the triage shortcuts and makes the rows one tab stop, followed by those
+ * controls of its row that have no shortcut, such as Approve. A row shortcut
  * presses the row's own control, so it always acts on the PR that has focus,
  * wherever a refresh has moved it, and does just what a click does.
  */
@@ -62,11 +63,12 @@ export function useTriageKeyboard(
     const current = rows[at];
     for (const row of rows) {
       row.tabIndex = row === current ? 0 : -1;
-      // Every control in a row has a shortcut or a place in its menu.
+      const withoutShortcut =
+        row === current ? actionsIn(row).slice(1, -1) : [];
       for (const control of row.querySelectorAll<HTMLElement>(
         "a, button, input",
       ))
-        control.tabIndex = -1;
+        control.tabIndex = withoutShortcut.includes(control) ? 0 : -1;
     }
     stop.current.id = idOf(current) ?? "";
     stop.current.index = at;
@@ -92,12 +94,9 @@ export function useTriageKeyboard(
 
     const index = shown.findIndex(({ pr }) => pr.id === stop.current.id);
     const row = setStop(index === -1 ? stop.current.index : index);
-    // The row that had focus is gone, so its neighbour takes over.
-    if (
-      index === -1 &&
-      stop.current.isPinned &&
-      document.activeElement === document.body
-    )
+    // What had focus is gone: a button that has done its work, whose row takes
+    // over, or a whole row, whose neighbour does.
+    if (stop.current.isPinned && document.activeElement === document.body)
       row?.focus();
   });
 
@@ -123,10 +122,7 @@ export function useTriageKeyboard(
     if (intent === "primary" && target.closest("a, button")) return false;
     const press = (selector: string) =>
       row.querySelector<HTMLElement>(selector)?.click();
-    // The overflow menu's button is always the last one.
-    const actions = [
-      ...row.querySelectorAll<HTMLElement>(".fm-cell-actions :is(a, button)"),
-    ];
+    const actions = actionsIn(row);
     switch (intent) {
       case "primary":
         if (actions.length > 1) actions[0]?.click();
@@ -249,6 +245,11 @@ export function useTriageKeyboard(
 
 const rowsIn = (root: HTMLElement | null) => [
   ...(root?.querySelectorAll<HTMLElement>("li.fm-row") ?? []),
+];
+
+/** The main action first, unless the row has none, and the menu button last. */
+const actionsIn = (row: HTMLElement) => [
+  ...row.querySelectorAll<HTMLElement>(".fm-cell-actions :is(a, button)"),
 ];
 
 function placeOf(target: Element): Place {

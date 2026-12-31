@@ -1,6 +1,5 @@
-import type { JobType } from "@foreman-app/core";
+import type { FinishMessage, JobSummary, JobType } from "@foreman-app/core";
 import { strings as actionStrings } from "../actions/strings";
-import type { FinishMessage, JobSummary } from "./core";
 
 const types: Record<JobType, string> = actionStrings.jobs;
 
