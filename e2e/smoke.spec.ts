@@ -1,38 +1,4 @@
-import {
-  test as base,
-  type ElectronApplication,
-  _electron,
-  expect,
-  type Page,
-} from "@playwright/test";
-
-const test = base.extend<{ app: ElectronApplication; page: Page }>({
-  // eslint-disable-next-line no-empty-pattern -- Playwright requires a destructured argument
-  app: async ({}, use, testInfo) => {
-    const app = await _electron.launch({
-      args: [
-        "apps/desktop",
-        `--user-data-dir=${testInfo.outputPath("user-data")}`,
-      ],
-    });
-    const main = app.process();
-    const errors: string[] = [];
-    app.context().on("console", (message) => {
-      if (message.type() === "error") errors.push(message.text());
-    });
-    app.context().on("weberror", (error) => {
-      errors.push(error.error().message);
-    });
-    await use(app);
-    await app.close();
-    expect(errors, "renderer errors").toEqual([]);
-    // An unhandled main-process error makes the app exit with code 1.
-    expect(main.exitCode, "main process exit code").toBe(0);
-  },
-  page: async ({ app }, use) => {
-    await use(await app.firstWindow());
-  },
-});
+import { expect, test } from "./app";
 
 test("boots and shows the version from the main process", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Foreman" })).toBeVisible();

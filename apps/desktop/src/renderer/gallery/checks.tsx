@@ -9,7 +9,6 @@ import {
 import { baseMenuItems, RowMenu } from "@foreman-app/ui";
 import { SegmentedControl, Stack } from "@primer/react";
 import { useState } from "react";
-// The integration step exports both from their barrels and moves these imports.
 import { fixtureCheckRuns, fixtureWorkflowRuns } from "@foreman-app/core";
 import * as ui from "@foreman-app/ui";
 

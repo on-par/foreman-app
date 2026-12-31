@@ -7,6 +7,7 @@ export {
 export {
   fixtureNow,
   fixturePRs,
+  fixtureRefreshedPRs,
   fixtureUiState,
   fixtureViewer,
 } from "./fixtures";

@@ -1,6 +1,6 @@
 /*
  * Triage screen layout. Density follows the list's own width, not the window's:
- * wide above 1200px, medium at 1200px or less.
+ * wide above 1200px, medium at 1200px or less, stacked at 700px or less.
  */
 .fm-triage {
   container: fm-triage / inline-size;
@@ -166,7 +166,8 @@
   padding-block: var(--base-size-4);
 }
 .fm-search {
-  flex: 0 1 340px;
+  flex: 1 1 200px;
+  max-width: 340px;
 }
 .fm-tabs {
   display: flex;
@@ -331,7 +332,7 @@ button.fm-group-toggle {
   display: grid;
   grid-template-columns:
     28px fit-content(50%) minmax(0, 1fr)
-    150px 150px 142px 76px 240px;
+    150px 150px 142px 76px clamp(240px, 100cqi - 990px, 340px);
   grid-template-areas:
     "select repo   .      role reviewers status updated actions"
     "select title  title  role reviewers status updated actions"
@@ -546,5 +547,43 @@ button.fm-group-toggle {
     gap: var(--base-size-6);
     grid-area: state;
     min-width: 0;
+  }
+}
+
+/* Beside an open nav or chat drawer in a small window. */
+@container fm-triage (width <= 700px) {
+  .fm-tabs,
+  .fm-summary-heading {
+    flex-wrap: wrap;
+  }
+  .fm-stats {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .fm-columns {
+    grid-template-columns: 28px fit-content(70%) minmax(0, 1fr);
+    grid-template-areas:
+      "select repo      role"
+      "select title     title"
+      "select branch    branch"
+      "select chips     chips"
+      "select reviewers reviewers"
+      "select state     state"
+      "select actions   actions";
+    grid-template-rows: none;
+    row-gap: var(--base-size-4);
+  }
+  .fm-column-headings {
+    grid-template-areas: "select repo repo";
+  }
+  .fm-column-headings
+    :is(.fm-cell-reviewers, .fm-cell-state, .fm-cell-actions) {
+    display: none;
+  }
+  .fm-row :is(.fm-cell-reviewers .fm-stack, .fm-cell-state, .fm-cell-status) {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+  .fm-cell-actions {
+    justify-self: start;
   }
 }

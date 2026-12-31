@@ -58,6 +58,8 @@ export interface TriageViewProps extends OptionalFilters {
   onNewIssue?: () => void;
   /** Goes first in the filter bar, for the host's view switch. */
   leading?: ReactNode;
+  /** Goes between the summary and the list. */
+  notice?: ReactNode;
 }
 
 export function TriageView(props: TriageViewProps) {
@@ -106,6 +108,7 @@ export function TriageView(props: TriageViewProps) {
             note={summaryNote(data, props.org)}
           />
         </div>
+        {props.notice}
         {view ? (
           <Groups {...props} view={view} />
         ) : (

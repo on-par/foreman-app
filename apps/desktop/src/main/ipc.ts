@@ -4,7 +4,7 @@ import {
   ipcContract,
   type Result,
 } from "../shared/ipc";
-import { errorCode, type Log } from "./log";
+import { errorCode, type Log } from "../shared/log";
 
 interface IpcEvent {
   senderFrame: { url: string } | null;
