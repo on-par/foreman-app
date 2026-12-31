@@ -10,13 +10,8 @@ import { baseMenuItems, RowMenu } from "@foreman-app/ui";
 import { SegmentedControl, Stack } from "@primer/react";
 import { useState } from "react";
 // The integration step exports both from their barrels and moves these imports.
-/* eslint-disable import-x/no-relative-packages */
-import {
-  fixtureCheckRuns,
-  fixtureWorkflowRuns,
-} from "../../../../../packages/core/src/ci";
-import * as ui from "../../../../../packages/ui/src/checks";
-/* eslint-enable import-x/no-relative-packages */
+import { fixtureCheckRuns, fixtureWorkflowRuns } from "@foreman-app/core";
+import * as ui from "@foreman-app/ui";
 
 const ready: ui.ChecksData = {
   state: "ready",

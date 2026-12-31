@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import { ActionsPage } from "./actions";
+import { ChecksPage } from "./checks";
+import { IssuesPage } from "./issues";
 import { ShellPage } from "./shell";
 import { ThemePage } from "./theme";
 import { TriagePage } from "./triage";
@@ -16,4 +18,6 @@ export const galleryRoutes: GalleryRoute[] = [
   { path: "shell", title: "Shell", Page: ShellPage },
   { path: "triage", title: "Triage", Page: TriagePage },
   { path: "actions", title: "Actions", Page: ActionsPage },
+  { path: "checks", title: "Checks", Page: ChecksPage },
+  { path: "issues", title: "Issues", Page: IssuesPage },
 ];

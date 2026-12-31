@@ -4,10 +4,8 @@ import { ViewSwitch } from "@foreman-app/ui";
 import { SegmentedControl, Stack } from "@primer/react";
 import { useState } from "react";
 // The integration step exports both from their barrels and moves these imports.
-/* eslint-disable import-x/no-relative-packages */
-import * as core from "../../../../../packages/core/src/issues";
-import * as ui from "../../../../../packages/ui/src/issues";
-/* eslint-enable import-x/no-relative-packages */
+import * as core from "@foreman-app/core";
+import * as ui from "@foreman-app/ui";
 
 const ledgerWeb = "tallgrass/ledger-web";
 const repos = [ledgerWeb, "tallgrass/ledger-api"];
