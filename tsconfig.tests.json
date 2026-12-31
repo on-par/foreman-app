@@ -8,6 +8,7 @@
   },
   "include": [
     "*.config.ts",
+    "vitest.dom-setup.ts",
     "e2e",
     "eslint/**/*.ts",
     "packages/*/src/**/*.test.*",
