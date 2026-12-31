@@ -33,6 +33,11 @@ export interface GitHostProvider {
   id: ProviderId;
   host: string;
   viewer(): Promise<Viewer>;
+  /**
+   * The repos the viewer owns or works in, the most recently pushed first. Only
+   * a first page, without archived repos and those without issues.
+   */
+  listRepositories(): Promise<readonly RepoRef[]>;
   listPullRequests(
     query: PrQuery,
   ): Promise<Page<NormalizedPR> & { limit: RateInfo }>;
