@@ -13,7 +13,7 @@ A free, open-source desktop app for triaging pull requests and sending coding ag
 
 ## Develop
 
-Not scaffolded yet. The plan is `npm install` then `npm run verify`, which is the only check CI runs. See [AGENTS.md](AGENTS.md).
+`npm install`, then `npm run dev` for the app and `npm run verify` for the only check CI runs. In development, `#/fixtures` is the app on made-up data and `#/gallery` shows its parts. See [AGENTS.md](AGENTS.md).
 
 ## Docs
 

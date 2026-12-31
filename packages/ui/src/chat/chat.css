@@ -1,0 +1,140 @@
+/* The agent chat drawer. It sits beside the main area and never covers it. */
+.fm-chat {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: var(--fm-drawer-w);
+  border-inline-start: 1px solid var(--borderColor-default);
+  background-color: var(--bgColor-default);
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-medium);
+  line-height: 1.5;
+}
+.fm-chat :is(h2, h3, p) {
+  margin: 0;
+}
+
+/* Dark in both color modes, like the top bar. */
+.fm-chat-header {
+  --fm-chat-hover: color-mix(
+    in srgb,
+    var(--fgColor-onEmphasis) 12%,
+    transparent
+  );
+  --button-default-fgColor-rest: var(--fgColor-onEmphasis);
+  --button-invisible-iconColor-rest: var(--fgColor-onEmphasis);
+  --button-invisible-bgColor-hover: var(--fm-chat-hover);
+  --button-invisible-bgColor-active: var(--fm-chat-hover);
+
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--base-size-8);
+  height: 52px;
+  padding-inline: var(--base-size-16);
+  background-color: var(--fm-topbar-bg);
+  color: var(--fgColor-onEmphasis);
+}
+.fm-chat-header button:focus-visible {
+  outline: 2px solid var(--fgColor-onEmphasis);
+  outline-offset: 2px;
+}
+.fm-chat-header h2 {
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+}
+.fm-chat-beta {
+  border-color: currentcolor;
+  color: inherit;
+}
+
+/* Reversed, so it stays at the newest message until the user scrolls up. */
+.fm-chat-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-height: 0;
+  overflow-y: auto;
+}
+.fm-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-12);
+  margin-block-end: auto;
+  padding: var(--base-size-16);
+}
+.fm-chat-example {
+  padding: var(--base-size-8) var(--base-size-12);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-large);
+  background-color: var(--bgColor-muted);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-body-size-small);
+  text-align: start;
+}
+.fm-chat-example:hover {
+  background-color: var(--control-bgColor-hover);
+}
+.fm-chat-message {
+  overflow-wrap: anywhere;
+}
+.fm-chat-user {
+  align-self: flex-end;
+  max-width: 90%;
+  box-sizing: border-box;
+  padding: var(--base-size-8) var(--base-size-12);
+  border-radius: var(--borderRadius-large) var(--borderRadius-large)
+    var(--borderRadius-small);
+  background-color: var(--bgColor-accent-muted);
+  white-space: pre-wrap;
+}
+.fm-chat-error {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  color: var(--fgColor-danger);
+}
+
+.fm-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-6);
+  padding: var(--base-size-12);
+  border: 1px solid var(--borderColor-attention-muted);
+  border-radius: var(--borderRadius-large);
+  background-color: var(--bgColor-attention-muted);
+}
+.fm-chat-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  color: var(--fgColor-attention);
+  font-weight: var(--base-text-weight-semibold);
+}
+.fm-chat-card-prs {
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+  overflow-wrap: anywhere;
+}
+.fm-chat-card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-8);
+  margin-block-start: var(--base-size-4);
+}
+
+.fm-chat-composer {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--base-size-12);
+  padding: var(--base-size-12) var(--base-size-16);
+}
+.fm-chat-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-6);
+}

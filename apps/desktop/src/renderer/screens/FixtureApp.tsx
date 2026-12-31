@@ -1,0 +1,191 @@
+import {
+  type Capabilities,
+  fixtureActiveJobs,
+  fixtureEndedJobs,
+  fixtureIssues,
+  fixtureNow,
+  fixturePRs,
+  fixtureUiState,
+  fixtureViewer,
+  jobsMenu,
+} from "@foreman-app/core";
+import {
+  AccountSwitcher,
+  AgentChatDrawer,
+  AppShell,
+  HarnessPicker,
+  JobsMenu,
+  type NavItem,
+  SideNav,
+  TopBar,
+  type View,
+  ViewSwitch,
+} from "@foreman-app/ui";
+import { useRef, useState } from "react";
+import { errorCode, log } from "../../shared/log";
+import { act, ci, createTracker, loadTriage } from "../fixtures/adapters";
+import { ledgerApi } from "../fixtures/chat";
+import {
+  githubAccounts,
+  harnesses,
+  harnessLogins,
+  org,
+  withState,
+} from "../fixtures/shell";
+import { useFixtureChat } from "../fixtures/useFixtureChat";
+import { IssuesScreen } from "./IssuesScreen";
+import { TriageScreen } from "./TriageScreen";
+import { useNavCollapsed } from "./useNavCollapsed";
+
+const product = "Foreman";
+const repos = [{ owner: org, name: "ledger-web" }, ledgerApi] as const;
+
+const copy = (text: string) => {
+  navigator.clipboard.writeText(text).catch((error: unknown) => {
+    log("warn", "clipboard.write", errorCode(error));
+  });
+};
+
+/**
+ * The whole app on made-up data, at `#/fixtures`. A scenario such as
+ * `#/fixtures/rateLimited` is what the next refresh brings.
+ */
+export default function FixtureApp({ hash }: { hash: string }) {
+  const [view, setView] = useState<View>("pullRequests");
+  const [navCollapsed, toggleNav] = useNavCollapsed();
+  const [ui, setUi] = useState(fixtureUiState);
+  const [account, setAccount] = useState("mrivera-dev");
+  const [login, setLogin] = useState("codex");
+  const [harnessId, setHarnessId] = useState("codex");
+  const [issues] = useState(createTracker);
+  const [isJobsRead, setIsJobsRead] = useState(false);
+  const [showsJobs, setShowsJobs] = useState(false);
+  const [showsChat, setShowsChat] = useState(false);
+  const chat = useFixtureChat();
+  const bell = useRef<HTMLButtonElement>(null);
+
+  const capabilities: Capabilities = {
+    cloudRuns: hash.endsWith("/locked") ? "locked" : "absent",
+    agentChat: "on",
+  };
+  const jobs = jobsMenu(
+    [...fixtureActiveJobs, ...fixtureEndedJobs].map((job) => ({
+      ...job,
+      unread: job.unread && !isJobsRead,
+    })),
+  );
+  const harness = harnesses.find(({ id }) => id === harnessId)?.name ?? "";
+  const toggleChat = () => setShowsChat(!showsChat);
+  const open = (item: View) => () => setView(item);
+  /** Every control here does something. One without a feature is left out. */
+  const openItems: Partial<Record<NavItem, () => void>> = {
+    pullRequests: open("pullRequests"),
+    issues: open("issues"),
+  };
+  const shared = {
+    now: fixtureNow,
+    leading: <ViewSwitch view={view} onChange={setView} />,
+    onToggleNav: toggleNav,
+    onToggleChat: toggleChat,
+  };
+
+  return (
+    <AppShell
+      topBar={
+        <TopBar
+          brand={product}
+          org={org}
+          jobsUnread={jobs.unread}
+          jobsButtonRef={bell}
+          onOpenJobs={() => setShowsJobs(!showsJobs)}
+          onOpenChat={toggleChat}
+        >
+          <AccountSwitcher
+            kind="github"
+            accounts={withState(githubAccounts, account)}
+            onSelect={setAccount}
+          />
+          <AccountSwitcher
+            kind="harnessLogin"
+            accounts={withState(harnessLogins, login)}
+            profile={org}
+            onSelect={setLogin}
+          />
+          <HarnessPicker
+            harnesses={harnesses}
+            selectedId={harnessId}
+            onSelect={setHarnessId}
+            onCopy={copy}
+          />
+        </TopBar>
+      }
+      sideNav={
+        <SideNav
+          collapsed={navCollapsed}
+          onToggle={toggleNav}
+          current={view}
+          onOpen={openItems}
+          counts={{
+            pullRequests: fixturePRs.length,
+            issues: fixtureIssues.length,
+          }}
+        />
+      }
+      drawer={
+        showsChat && (
+          <AgentChatDrawer
+            {...chat}
+            harness={harness}
+            profile={org}
+            exampleRepo={ledgerApi.name}
+            canAct
+            onClose={() => setShowsChat(false)}
+          />
+        )
+      }
+    >
+      {view === "issues" ? (
+        <IssuesScreen
+          {...shared}
+          repos={repos}
+          tracker={issues.tracker}
+          harness={harness}
+          onImplement={issues.implement}
+        />
+      ) : (
+        <TriageScreen
+          {...shared}
+          org={org}
+          product={product}
+          viewer={fixtureViewer}
+          capabilities={capabilities}
+          ui={ui}
+          onUiChange={(change) =>
+            setUi((current) => ({ ...current, ...change }))
+          }
+          load={loadTriage}
+          act={act}
+          ci={ci}
+          onCopy={copy}
+          onViewRun={() => setShowsJobs(true)}
+          onReconnect={() => {
+            location.hash = "#/fixtures";
+          }}
+          roleNotes={({ role, isFavorite }) => [
+            "everyone",
+            ...(role === "reviewer" ? (["collaborator"] as const) : []),
+            ...(isFavorite ? (["favoriteRepo"] as const) : []),
+          ]}
+        />
+      )}
+      <JobsMenu
+        open={showsJobs}
+        onClose={() => setShowsJobs(false)}
+        anchorRef={bell}
+        menu={jobs}
+        now={fixtureNow}
+        onMarkAllRead={() => setIsJobsRead(true)}
+      />
+    </AppShell>
+  );
+}

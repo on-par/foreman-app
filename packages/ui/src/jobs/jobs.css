@@ -1,0 +1,94 @@
+.fm-jobs {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* Leaves room for the top bar, so the menu stays under the bell. */
+  max-height: calc(100vh - 120px);
+  width: 520px;
+  max-width: 100%;
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-medium);
+}
+.fm-jobs :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  list-style: none;
+}
+.fm-jobs-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.fm-jobs-header,
+.fm-jobs-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--base-size-16);
+}
+.fm-jobs .fm-jobs-header,
+.fm-jobs .fm-jobs-footer,
+.fm-jobs .fm-jobs-empty {
+  padding: var(--base-size-16) var(--base-size-20);
+}
+.fm-jobs .fm-jobs-header h2 {
+  font-size: var(--text-title-size-small);
+  font-weight: var(--base-text-weight-semibold);
+}
+.fm-jobs .fm-jobs-heading {
+  padding: var(--base-size-8) var(--base-size-20);
+  background-color: var(--bgColor-muted);
+  border-block: 1px solid var(--borderColor-muted);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+.fm-jobs h3 {
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.fm-jobs li + li,
+.fm-jobs-footer {
+  border-top: 1px solid var(--borderColor-muted);
+}
+.fm-job {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-4);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--base-size-12) var(--base-size-20);
+  background: none;
+  border: 0;
+  color: var(--fgColor-muted);
+  font: inherit;
+  font-size: var(--text-body-size-small);
+  text-align: start;
+}
+button.fm-job {
+  cursor: pointer;
+}
+button.fm-job:hover {
+  background-color: var(--bgColor-muted);
+}
+.fm-job:focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: -2px;
+}
+.fm-job-line {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+}
+.fm-job-type {
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+}
+.fm-job-end {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}

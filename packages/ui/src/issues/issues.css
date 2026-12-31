@@ -1,0 +1,294 @@
+/* The issues list */
+.fm-issues {
+  container: fm-issues / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-12);
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-medium);
+}
+.fm-issues :is(h2, p) {
+  margin: 0;
+}
+.fm-issues h2 {
+  font-size: var(--text-title-size-small);
+  font-weight: var(--base-text-weight-semibold);
+}
+.fm-issues-card {
+  overflow: hidden;
+}
+.fm-issues-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base-size-8) var(--base-size-16);
+  padding: var(--base-size-16) var(--base-size-20);
+}
+.fm-issues-heading > p {
+  flex-basis: 100%;
+}
+.fm-issues-loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--base-size-40);
+}
+
+.fm-issues-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.fm-issues-table :is(th, td) {
+  width: 1%;
+  min-width: 100px;
+  padding: var(--base-size-12) var(--base-size-20);
+  border-top: 1px solid var(--borderColor-muted);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.fm-issues-table :is(th, td):first-child {
+  width: auto;
+  white-space: normal;
+}
+.fm-issues-table :is(th, td):last-child {
+  text-align: end;
+}
+.fm-issues-table th {
+  background-color: var(--bgColor-muted);
+  color: var(--fgColor-muted);
+  font-size: 11.5px;
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.fm-issues-table tbody tr {
+  position: relative;
+}
+.fm-issues-table tbody tr:hover {
+  background-color: var(--bgColor-muted);
+}
+.fm-issue-title {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--base-text-weight-semibold);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.fm-issue-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.fm-issue-title:focus-visible {
+  outline: none;
+}
+.fm-issue-title:focus-visible::after {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: -2px;
+}
+.fm-issue-number {
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-normal);
+}
+.fm-issue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base-size-8);
+  margin-top: var(--base-size-6);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+/* Above the stretched title button. */
+.fm-issue-pr {
+  position: relative;
+  z-index: 1;
+}
+.fm-issue-failed {
+  color: var(--fgColor-danger);
+}
+
+/* Too narrow for four columns: the other cells go under the title. */
+@container fm-issues (width <= 640px) {
+  .fm-issues-table,
+  .fm-issues-table tbody {
+    display: block;
+  }
+  .fm-issues-table thead {
+    display: none;
+  }
+  .fm-issues-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--base-size-4) var(--base-size-16);
+    padding: var(--base-size-12) var(--base-size-20);
+    border-top: 1px solid var(--borderColor-muted);
+  }
+  .fm-issues-table td {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .fm-issues-table td:first-child {
+    flex-basis: 100%;
+  }
+}
+
+/* The issue detail */
+.fm-issue-dialog :is(h1, h2, p) {
+  margin: 0;
+}
+.fm-issue-dialog h2 {
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+}
+.fm-issue-dialog .fm-issue-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--base-size-16);
+  padding: var(--base-size-12) var(--base-size-24);
+}
+.fm-issue-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+  min-width: 0;
+}
+.fm-issue-header h1 {
+  font-size: var(--text-title-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.fm-issue-header strong {
+  color: var(--fgColor-default);
+}
+.fm-issue-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  margin-inline-end: var(--base-size-4);
+  padding: var(--base-size-4) var(--base-size-12);
+  border-radius: var(--borderRadius-full);
+  color: var(--fgColor-onEmphasis);
+  vertical-align: middle;
+}
+.fm-issue-state-open {
+  background-color: var(--bgColor-open-emphasis);
+}
+.fm-issue-state-closed {
+  background-color: var(--bgColor-done-emphasis);
+}
+.fm-issue-dialog .fm-issue-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  padding: 0;
+}
+.fm-issue-main,
+.fm-issue-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+  padding: var(--base-size-16) var(--base-size-24);
+}
+.fm-issue-side {
+  gap: var(--base-size-24);
+  padding-inline: var(--base-size-20);
+  border-inline-start: 1px solid var(--borderColor-muted);
+}
+.fm-issue-side-content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base-size-6);
+  margin-top: var(--base-size-8);
+}
+.fm-issue-card-heading {
+  padding: var(--base-size-8) var(--base-size-16);
+  background-color: var(--bgColor-muted);
+  border-bottom: 1px solid var(--borderColor-default);
+  border-radius: 11px 11px 0 0;
+}
+.fm-comment,
+.fm-implement {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-12);
+  padding: var(--base-size-12) var(--base-size-16);
+}
+.fm-implement {
+  padding-block: var(--base-size-16);
+}
+
+/* Markdown */
+.fm-issue-dialog .fm-markdown {
+  padding: var(--base-size-16);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.fm-markdown > * + * {
+  margin-top: var(--base-size-12) !important;
+}
+.fm-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: var(--text-body-size-large);
+  font-weight: var(--base-text-weight-semibold);
+}
+.fm-markdown :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: var(--base-size-20);
+}
+.fm-markdown li:has(> input) {
+  list-style: none;
+}
+.fm-markdown a {
+  color: var(--fgColor-accent);
+}
+.fm-markdown code {
+  padding: 2px var(--base-size-4);
+  background-color: var(--bgColor-neutral-muted);
+  border-radius: var(--borderRadius-medium);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+}
+.fm-markdown pre {
+  margin: 0;
+  padding: var(--base-size-12);
+  overflow-x: auto;
+  background-color: var(--bgColor-muted);
+  border: 1px solid var(--borderColor-muted);
+  border-radius: var(--borderRadius-medium);
+}
+.fm-markdown pre code {
+  padding: 0;
+  background: none;
+  overflow-wrap: normal;
+}
+.fm-markdown blockquote {
+  margin: 0;
+  padding-inline-start: var(--base-size-16);
+  border-inline-start: 3px solid var(--borderColor-default);
+  color: var(--fgColor-muted);
+}
+.fm-markdown table {
+  border-collapse: collapse;
+}
+.fm-markdown :is(th, td) {
+  padding: var(--base-size-4) var(--base-size-12);
+  border: 1px solid var(--borderColor-default);
+}
+
+@media (width <= 900px) {
+  .fm-issue-dialog .fm-issue-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fm-issue-side {
+    border-inline-start: 0;
+    border-top: 1px solid var(--borderColor-muted);
+  }
+}

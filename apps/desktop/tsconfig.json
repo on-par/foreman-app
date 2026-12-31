@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".tsbuild/node",
+    "types": ["node"]
+  },
+  "include": ["*.config.ts", "src/main", "src/preload", "src/shared"],
+  "exclude": ["src/**/*.test.*"],
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/providers" },
+    { "path": "../../packages/harnesses" }
+  ]
+}

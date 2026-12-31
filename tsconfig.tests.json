@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".tsbuild",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": [
+    "*.config.ts",
+    "vitest.dom-setup.ts",
+    "e2e",
+    "eslint/**/*.ts",
+    "packages/*/src/**/*.test.*",
+    "apps/*/src/**/*.test.*"
+  ],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/ui" },
+    { "path": "packages/providers" },
+    { "path": "packages/harnesses" },
+    { "path": "apps/desktop" },
+    { "path": "apps/desktop/tsconfig.renderer.json" }
+  ]
+}
