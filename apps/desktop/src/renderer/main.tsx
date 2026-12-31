@@ -1,3 +1,4 @@
+import { ThemeRoot } from "@foreman-app/ui/theme";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
@@ -7,6 +8,8 @@ if (!root) throw new Error("Missing #root");
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <ThemeRoot>
+      <App />
+    </ThemeRoot>
   </StrictMode>,
 );

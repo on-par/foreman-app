@@ -5,12 +5,18 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./theme": "./src/theme/index.ts"
   },
   "dependencies": {
-    "@foreman-app/core": "*"
+    "@foreman-app/core": "*",
+    "@primer/octicons-react": "^19.44.0",
+    "@primer/primitives": "^11.10.1",
+    "@primer/react": "^38.50.0",
+    "marked": "^18.4.5"
   },
   "peerDependencies": {
-    "react": "^19.3.0"
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
   }
 }

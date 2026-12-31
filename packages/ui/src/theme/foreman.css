@@ -1,0 +1,40 @@
+/*
+ * The Foreman brand layer (ADR 0004): only what Primer does not provide.
+ * Semantic colors come from Primer. A host can replace this file.
+ * Keep the two dark blocks the same.
+ */
+[data-color-mode] {
+  --fm-accent: #ff5f1f;
+  --fm-accent-fg: #1f2328; /* on --fm-accent; white fails AA there */
+  --fm-accent-ink: #c2410c;
+  --fm-accent-wash: #fff1e8;
+  --fm-accent-border: #ffd0b5;
+  --fm-topbar-bg: #25292e;
+  --fm-awaiting: #768aa3;
+
+  --fm-rail-w: 56px;
+  --fm-nav-w: 240px;
+  --fm-drawer-w: 360px;
+}
+
+[data-color-mode="dark"] {
+  --fm-accent: #ff5f1f;
+  --fm-accent-fg: #1f2328;
+  --fm-accent-ink: #ff9a66;
+  --fm-accent-wash: #3a2216;
+  --fm-accent-border: #6b3a1f;
+  --fm-topbar-bg: #010409;
+  --fm-awaiting: #768aa3;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-mode="auto"] {
+    --fm-accent: #ff5f1f;
+    --fm-accent-fg: #1f2328;
+    --fm-accent-ink: #ff9a66;
+    --fm-accent-wash: #3a2216;
+    --fm-accent-border: #6b3a1f;
+    --fm-topbar-bg: #010409;
+    --fm-awaiting: #768aa3;
+  }
+}

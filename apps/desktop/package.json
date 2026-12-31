@@ -15,6 +15,8 @@
     "@foreman-app/harnesses": "*",
     "@foreman-app/providers": "*",
     "@foreman-app/ui": "*",
+    "@primer/octicons-react": "^19.44.0",
+    "@primer/react": "^38.50.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
