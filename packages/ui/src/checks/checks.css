@@ -1,0 +1,58 @@
+/* The checks panel. */
+.fm-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+}
+.fm-checks-message {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  overflow-wrap: anywhere;
+}
+.fm-checks-message > :is(svg, button) {
+  flex-shrink: 0;
+}
+.fm-check-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fm-check {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-12);
+  padding-block: var(--base-size-8);
+}
+.fm-check + .fm-check {
+  border-top: 1px solid var(--borderColor-muted);
+}
+.fm-check > :not(.fm-check-name) {
+  flex-shrink: 0;
+}
+.fm-check-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-6);
+  width: 96px;
+  color: var(--fgColor-muted);
+}
+.fm-check-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fm-check-workflow {
+  display: block;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+.fm-check-failing {
+  color: var(--fgColor-danger);
+}
+.fm-check-pending {
+  color: var(--fgColor-attention);
+}
+.fm-check-passing {
+  color: var(--fgColor-success);
+}
