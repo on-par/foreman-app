@@ -5,7 +5,6 @@ import {
   buildTriage,
   type Capabilities,
   type CiProvider,
-  type GroupName,
   holdOrder,
   type JobType,
   menuItems,
@@ -132,7 +131,6 @@ export function TriageScreen({
     groups: readonly TriageGroup[];
   }>({ id: null, groups: [] });
   const [actions, dispatch] = useReducer(actionState, {});
-  const [collapsedGroups, setCollapsedGroups] = useState<GroupName[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [overlay, setOverlay] = useState<{
     prId: string;
@@ -205,7 +203,7 @@ export function TriageScreen({
 
   const keyboard = useTriageKeyboard({
     data,
-    collapsedGroups,
+    collapsedGroups: ui.collapsedGroups,
     filters: ui,
     onFiltersChange: changeFilters,
     onRefresh: refresh,
@@ -284,9 +282,9 @@ export function TriageScreen({
           })
         }
         onRefresh={refresh}
-        collapsedGroups={collapsedGroups}
+        collapsedGroups={ui.collapsedGroups}
         onToggleGroup={(name) =>
-          setCollapsedGroups(toggle(collapsedGroups, name))
+          onUiChange({ collapsedGroups: toggle(ui.collapsedGroups, name) })
         }
         onShowMore={(name) =>
           onUiChange({ expandedGroups: [...ui.expandedGroups, name] })

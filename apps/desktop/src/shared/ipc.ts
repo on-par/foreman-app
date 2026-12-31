@@ -234,6 +234,7 @@ const triageSnapshot: z.ZodType<TriageSnapshot> = z.object({
   autoRefresh: z.boolean(),
 });
 
+const groupName = z.enum(["broken", "attention", "quiet"]);
 const uiState = z.object({
   tab: z.enum(["all", "mine", "reviewing", "favorites"]),
   stat: z.enum(["all", "ready", "attention", "awaiting", "draft", "stale"]),
@@ -242,7 +243,8 @@ const uiState = z.object({
   search: text,
   favorites: z.array(text),
   mutes: z.record(text, text),
-  expandedGroups: z.array(z.enum(["broken", "attention", "quiet"])),
+  expandedGroups: z.array(groupName),
+  collapsedGroups: z.array(groupName),
 }) satisfies z.ZodType<TriageUiState>;
 
 const checkState = z.enum([
