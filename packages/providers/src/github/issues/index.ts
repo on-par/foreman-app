@@ -5,3 +5,4 @@ export {
   normalizeIssue,
   normalizeIssueDetail,
 } from "./normalize";
+export { createTrackerProvider } from "./provider";

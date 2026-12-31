@@ -28,10 +28,8 @@ export interface GitHubIssueDetail extends GitHubIssue {
 /** GitHub shows deleted accounts as this user. */
 const ghost: Account = { login: "ghost", isBot: false };
 
-const toAccount = ({ __typename, login }: GitHubActor): Account => ({
-  login,
-  isBot: __typename === "Bot",
-});
+export const toAccount = (actor: GitHubActor | null): Account =>
+  actor ? { login: actor.login, isBot: actor.__typename === "Bot" } : ghost;
 
 export function normalizeIssue(issue: GitHubIssue): NormalizedIssue {
   return {
@@ -43,7 +41,7 @@ export function normalizeIssue(issue: GitHubIssue): NormalizedIssue {
     number: issue.number,
     title: issue.title,
     url: issue.url,
-    author: issue.author ? toAccount(issue.author) : ghost,
+    author: toAccount(issue.author),
     labels: issue.labels?.nodes.map(({ name }) => name) ?? [],
     assignees: issue.assignees.nodes.map(toAccount),
     updatedAt: issue.updatedAt,

@@ -106,7 +106,7 @@ function withoutSuperseded(recorded: readonly RecordedCheck[]): CheckRun[] {
 }
 
 /**
- * Reads the output of `listChecksArgs`. A check it cannot read is logged and
+ * Reads the pages of a query with `checksSelection`. A check it cannot read is logged and
  * left out. Null means it could not read the output at all, which is not the
  * same as a PR without checks.
  */
