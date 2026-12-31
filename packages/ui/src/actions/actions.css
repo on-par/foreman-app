@@ -1,0 +1,128 @@
+/* Row buttons, the confirm dialogs and the capability lock. */
+
+/*
+ * The accent, for overlays as well, which are drawn outside the triage screen.
+ * The class is doubled to win over Primer's hover and active rules.
+ */
+.fm-brand-button.fm-brand-button {
+  background-color: var(--fm-accent);
+  border-color: var(--fm-accent);
+  color: var(--fm-accent-fg);
+}
+.fm-brand-button.fm-brand-button:hover {
+  background-color: color-mix(in srgb, var(--fm-accent) 90%, white);
+}
+.fm-brand-button svg {
+  color: var(--fm-accent-fg);
+}
+
+.fm-row-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--base-size-8);
+}
+.fm-row-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--base-size-8);
+}
+.fm-action-done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-4);
+  min-height: var(--control-medium-size);
+  color: var(--fgColor-success);
+}
+.fm-action-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--base-size-6);
+  margin: 0;
+  color: var(--fgColor-danger);
+  font-size: var(--text-body-size-small);
+  overflow-wrap: anywhere;
+}
+.fm-action-error > :is(svg, button) {
+  flex-shrink: 0;
+}
+
+.fm-job-heading {
+  padding: var(--base-size-12) var(--base-size-16) 0;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* Confirm dialogs */
+.fm-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+}
+.fm-confirm-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--base-size-8);
+}
+.fm-confirm-muted {
+  color: var(--fgColor-muted);
+}
+.fm-confirm-small {
+  font-size: var(--text-body-size-small);
+}
+.fm-readiness {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fm-readiness svg {
+  margin-inline-end: var(--base-size-4);
+  color: var(--fgColor-success);
+}
+.fm-readiness-failed,
+.fm-readiness-failed svg {
+  color: var(--fgColor-danger);
+}
+
+/* Capability lock */
+.fm-locked-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-12);
+  padding: var(--base-size-4) var(--base-size-8) var(--base-size-4)
+    var(--base-size-20);
+  background-color: var(--bgColor-muted);
+  border: 1px dashed var(--borderColor-default);
+  border-radius: var(--borderRadius-large);
+}
+.fm-locked-strip > button {
+  margin-inline-start: auto;
+}
+.fm-locked-strip > button,
+.fm-locked-hint-buttons > button {
+  color: var(--fgColor-accent);
+}
+.fm-locked-hint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+  padding: var(--base-size-16);
+}
+.fm-locked-hint p {
+  margin: 0;
+  color: var(--fgColor-muted);
+}
+.fm-locked-hint-title {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+}
+.fm-locked-hint-buttons {
+  display: flex;
+  gap: var(--base-size-8);
+}
