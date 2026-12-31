@@ -25,7 +25,8 @@ export type SchedulerEvent =
   | { type: "windowChanged"; window: "focused" | "blurred" | "hidden" }
   | { type: "autoRefreshChanged"; on: boolean }
   | { type: "refreshRequested" | "timerFired" }
-  | { type: "refreshed"; limit: RateInfo }
+  /** `isSettled` is false while the host still works out if a PR can merge. */
+  | { type: "refreshed"; limit: RateInfo; isSettled: boolean }
   | { type: "rateLimited"; retryAt: string }
   | { type: "refreshFailed"; state: "disconnected" | "error" };
 

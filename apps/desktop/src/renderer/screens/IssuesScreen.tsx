@@ -46,6 +46,26 @@ const unavailable: Intent[] = [
   "tabReviewing",
   "tabFavorites",
 ];
+/** The search looks only through what has loaded, so load more than one page. */
+const MAX_PAGES = 4;
+
+async function loadPages(
+  tracker: TrackerProvider,
+  repo: Issue["repo"],
+): Promise<IssuePage> {
+  let page = await tracker.listIssues({ repo });
+  for (let count = 1; page.nextCursor !== null && count < MAX_PAGES; count++) {
+    const { items } = page;
+    page = await tracker.listIssues({ repo, cursor: page.nextCursor });
+    page = { ...page, items: [...items, ...page.items] };
+  }
+  // An issue that changes in the meantime moves to another page.
+  const items = [
+    ...new Map(page.items.map((item) => [item.id, item])).values(),
+  ];
+  return { ...page, items };
+}
+
 const nameOf = ({ owner, name }: Issue["repo"]) => `${owner}/${name}`;
 
 /** The issues list and the open issue over a tracker adapter. */
@@ -75,7 +95,7 @@ export function IssuesScreen({
     nameOf(repo),
     async () => {
       try {
-        return await tracker.listIssues({ repo });
+        return await loadPages(tracker, repo);
       } catch (error) {
         log("warn", "issues.load", errorCode(error));
         return null;

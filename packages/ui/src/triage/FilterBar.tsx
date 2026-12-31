@@ -44,6 +44,7 @@ export interface FilterBarProps extends OptionalFilters {
   filters: Filters;
   onFiltersChange: (change: Partial<Filters>) => void;
   onRefresh: () => void;
+  isRefreshDisabled?: boolean;
   /** Null while the counts are not known. */
   tabCounts: Record<TabName, number> | null;
   needsUpdatingCount: number;
@@ -55,6 +56,7 @@ export function FilterBar({
   filters,
   onFiltersChange,
   onRefresh,
+  isRefreshDisabled,
   tabCounts,
   needsUpdatingCount,
   leading,
@@ -79,7 +81,11 @@ export function FilterBar({
           value={filters.search}
           onChange={({ target }) => onFiltersChange({ search: target.value })}
         />
-        <Button leadingVisual={SyncIcon} onClick={onRefresh}>
+        <Button
+          leadingVisual={SyncIcon}
+          onClick={onRefresh}
+          disabled={isRefreshDisabled}
+        >
           {text.refresh}
         </Button>
       </div>

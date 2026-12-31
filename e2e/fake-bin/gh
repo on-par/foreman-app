@@ -1,0 +1,50 @@
+#!/bin/sh
+# A stand-in `gh` for the e2e tests. It answers from the JSON in `replies`, by the
+# name of the GraphQL operation. Files in $HOME change what GitHub does:
+#   offline-login  the login has gone
+#   rate-limited   GitHub refuses, for as many seconds as the file says
+#   slow           no answer until the file is gone
+#   fixed          the failing build passes
+replies="$(dirname "$0")/replies"
+
+case "$1 $2" in
+  "--version ")
+    echo "gh version 2.108.0 (2026-12-16)"
+    exit ;;
+  "auth status")
+    if [ -f "$HOME/offline-login" ]; then
+      echo '{"hosts":{}}'
+    else
+      echo '{"hosts":{"github.com":[{"state":"success","active":true,"login":"mrivera-dev"}]}}'
+    fi
+    exit ;;
+  "api user")
+    echo "mrivera-dev"
+    exit ;;
+  "run list")
+    cat "$replies/runs.json"
+    exit ;;
+  "api graphql") ;;
+  *)
+    exit 1 ;;
+esac
+
+operation=$(cat | grep -o 'query [A-Z][A-Za-z]*' | head -n 1 | cut -d ' ' -f 2)
+while [ -f "$HOME/slow" ]; do sleep 0.1; done
+
+if [ -f "$HOME/offline-login" ]; then
+  echo "gh: Bad credentials (HTTP 401)" >&2
+  exit 1
+fi
+if [ -f "$HOME/rate-limited" ]; then
+  printf 'HTTP/2.0 403 Forbidden\r\nRetry-After: %s\r\n\r\n' "$(cat "$HOME/rate-limited")"
+  echo "gh: API rate limit exceeded (HTTP 403)" >&2
+  exit 1
+fi
+
+[ -f "$replies/$operation.json" ] || exit 1
+build=FAILURE
+[ -f "$HOME/fixed" ] && build=SUCCESS
+printf 'HTTP/2.0 200 OK\r\n\r\n'
+sed -e "s/@NOW@/$(date -u +%Y-%m-%dT%H:%M:%SZ)/" -e "s/@BUILD@/$build/" \
+  "$replies/$operation.json"

@@ -46,6 +46,8 @@ export interface TriageViewProps extends OptionalFilters {
   onStatClick: (stat: StatName) => void;
   onClearFilters: () => void;
   onRefresh: () => void;
+  /** A newer list is on its way. The one on screen stays. */
+  isRefreshing?: boolean;
   collapsedGroups: readonly GroupName[];
   onToggleGroup: (name: GroupName) => void;
   onShowMore: (name: GroupName) => void;
@@ -72,7 +74,7 @@ export function TriageView(props: TriageViewProps) {
     <section
       className="fm-triage"
       aria-label={strings.triage}
-      aria-busy={data.state === "loading"}
+      aria-busy={data.state === "loading" || props.isRefreshing === true}
     >
       <div className="fm-triage-body">
         {data.state === "rateLimited" && (
@@ -99,6 +101,10 @@ export function TriageView(props: TriageViewProps) {
         ) : (
           <FilterBar
             {...props}
+            isRefreshDisabled={
+              data.state === "rateLimited" &&
+              Date.parse(data.retryAt) > now.getTime()
+            }
             tabCounts={view && view.tabCounts}
             needsUpdatingCount={view?.needsUpdatingCount ?? 0}
           />
@@ -108,7 +114,7 @@ export function TriageView(props: TriageViewProps) {
             stats={view && view.stats}
             selected={filters.stat}
             onStatClick={onStatClick}
-            note={summaryNote(data, props.org)}
+            note={summaryNote(props)}
           />
         </div>
         {props.notice}
@@ -146,11 +152,16 @@ function problemOf(data: TriageData, product: string) {
   }
 }
 
-function summaryNote(data: TriageData, org: string): string | undefined {
+function summaryNote({
+  data,
+  now,
+  org,
+  isRefreshing,
+}: TriageViewProps): string | undefined {
   if (data.state === "loading") return strings.summary.loading;
-  return "view" in data
-    ? strings.summary.updated(data.updatedAt, org)
-    : undefined;
+  if (!("view" in data)) return undefined;
+  const updated = strings.summary.updated(data.updatedAt, now, org);
+  return isRefreshing ? strings.summary.refreshing(updated) : updated;
 }
 
 function Placeholder({ isFaded, note }: { isFaded: boolean; note?: string }) {

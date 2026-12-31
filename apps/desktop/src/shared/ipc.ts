@@ -580,6 +580,11 @@ export const ipcContract = {
     args: z.tuple([issueRef]),
     result: outcome(issueDetail, providerFailure),
   },
+  /** Where the account can have issues, the most recently pushed first. */
+  "issues:repositories": {
+    args: z.tuple([]),
+    result: outcome(z.array(repo), providerFailure),
+  },
 
   "actions:request": {
     args: z.tuple([actionRequest]),

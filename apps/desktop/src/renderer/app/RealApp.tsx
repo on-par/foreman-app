@@ -124,7 +124,7 @@ export function RealApp() {
         );
       return (
         <IssuesScreen
-          key={active.id}
+          key={triage.key}
           {...shared}
           repos={[first, ...others]}
           tracker={{ ...triage.tracker, comment: actions.comment }}
@@ -135,7 +135,7 @@ export function RealApp() {
     }
     return (
       <TriageScreen
-        key={active.id}
+        key={triage.key}
         {...shared}
         org={active.name}
         product={product}
@@ -144,6 +144,8 @@ export function RealApp() {
         ui={triage.ui}
         onUiChange={triage.onUiChange}
         load={triage.load}
+        live={triage.live}
+        autoUpdate={triage.autoUpdate}
         act={actions.act}
         ci={{ ...triage.ci, rerun: actions.rerun ?? undefined }}
         onCopy={copy}
