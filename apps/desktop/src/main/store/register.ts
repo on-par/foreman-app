@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { Context } from "../compose";
 import type { ChannelOf, Handlers } from "../ipc";
 import { openDatabase } from "./database";
+import { createJobsRepo } from "./jobs-repo";
 import { migrations } from "./migrations";
 import { createPrCache } from "./pr-cache";
 import { createProfileStore } from "./profiles";
@@ -28,5 +29,6 @@ export function register({ log, dataDir }: Pick<Context, "log" | "dataDir">) {
     uiState,
     prCache: createPrCache(db, log),
     settings,
+    jobs: createJobsRepo(db, log),
   };
 }

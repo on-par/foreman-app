@@ -20,6 +20,8 @@ export type EndedJob = JobBase & {
   elapsedMs: number;
   /** Drafts the user has not accepted or dismissed. */
   toReview: number;
+  /** Why it stopped, in words for the user. */
+  problem?: string;
 };
 
 /** What the jobs menu needs to know about a job. */

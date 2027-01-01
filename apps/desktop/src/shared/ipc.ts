@@ -342,6 +342,7 @@ const jobs: z.ZodType<JobSummary[]> = z.array(
       state: z.enum(["succeeded", "failed", "cancelled", "interrupted"]),
       elapsedMs: z.number().nonnegative(),
       toReview: count,
+      problem: text.optional(),
     }),
   ]),
 );

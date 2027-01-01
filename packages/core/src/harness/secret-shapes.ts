@@ -11,3 +11,7 @@ export const isSecretName = (name: string): boolean => secretName.test(name);
 
 /** Whether the text contains something shaped like a token. */
 export const hasSecretShape = (text: string): boolean => secretValue.test(text);
+
+/** The text without anything that has the shape of a token. */
+export const maskSecrets = (text: string): string =>
+  text.replaceAll(new RegExp(secretValue, "g"), "[removed]");

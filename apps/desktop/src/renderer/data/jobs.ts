@@ -1,11 +1,31 @@
 import type { JobSummary } from "@foreman-app/core";
+import { useEffect, useState } from "react";
+import { errorCode, log } from "../../shared/log";
 
 export interface JobsData {
   jobs: readonly JobSummary[];
   markAllRead: () => void;
 }
 
-const stub: JobsData = { jobs: [], markAllRead: () => {} };
+const warn = (id: string) => (error: unknown) =>
+  log("warn", id, errorCode(error));
 
-/** The background jobs of every profile. Stub: there are none. */
-export const useJobs = (): JobsData => stub;
+/** The background jobs of every profile. */
+export function useJobs(): JobsData {
+  const [jobs, setJobs] = useState<readonly JobSummary[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = window.foreman.on("jobs:changed", setJobs);
+    window.foreman.invoke("jobs:list").then(setJobs, warn("jobs.list"));
+    return unsubscribe;
+  }, []);
+
+  return {
+    jobs,
+    markAllRead: () => {
+      window.foreman
+        .invoke("jobs:markRead")
+        .then(setJobs, warn("jobs.markRead"));
+    },
+  };
+}

@@ -128,6 +128,7 @@ function JobRow({
       {"finish" in job && job.finish && (
         <span>{strings.finish[job.finish]}</span>
       )}
+      {"problem" in job && job.problem && <span>{job.problem}</span>}
       <span className="fm-job-line">
         <span className="fm-truncate">
           {repo} #{number} · {title}
