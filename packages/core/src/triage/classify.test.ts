@@ -166,6 +166,26 @@ describe("the viewer's own PR", () => {
     );
   });
 
+  it("is ready without an approval when GitHub requires no review", () => {
+    const unreviewed = { ...ready, reviewDecision: "none" } as const;
+    expect(classifyOwn(unreviewed).reason).toBe("readyToMerge");
+    expect(
+      classifyOwn({ ...unreviewed, reviewDecision: "reviewRequired" }).reason,
+    ).toBe("waitingOnReviewers");
+    expect(
+      classifyOwn({
+        ...unreviewed,
+        reviewers: [
+          {
+            login: "ana-dev",
+            isBot: false,
+            review: { verdict: "changesRequested", commitSha: "older" },
+          },
+        ],
+      }).reason,
+    ).toBe("waitingOnReviewers");
+  });
+
   it("is neither Broken nor ready while the merge state is unknown", () => {
     expect(classifyOwn({ ...ready, mergeState: "unknown" })).toEqual({
       group: "quiet",

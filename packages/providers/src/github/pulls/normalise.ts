@@ -66,6 +66,9 @@ const reviewDecisions: Partial<Record<string, ReviewDecision>> = {
   CHANGES_REQUESTED: "changesRequested",
   REVIEW_REQUIRED: "reviewRequired",
 };
+/** GitHub answers null when no review is required. A value the app does not know must not look like that. */
+const toReviewDecision = (value: string | null): ReviewDecision =>
+  value ? (reviewDecisions[value] ?? "reviewRequired") : "none";
 const verdicts: Partial<Record<string, Review["verdict"]>> = {
   APPROVED: "approved",
   CHANGES_REQUESTED: "changesRequested",
@@ -139,7 +142,7 @@ export function normalizePull(
     unresolvedThreads: (pull.reviewThreads.nodes ?? []).filter(
       (thread) => thread?.isResolved === false,
     ).length,
-    reviewDecision: reviewDecisions[pull.reviewDecision ?? ""] ?? "none",
+    reviewDecision: toReviewDecision(pull.reviewDecision),
     reviewers: toReviewers(pull, author),
     reviewRequestedFromViewer,
     requiredChecks: checks ? checksWhere(true) : "pending",

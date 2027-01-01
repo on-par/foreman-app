@@ -61,6 +61,7 @@ describe("mergeFailure", () => {
   it("allows a PR that is ready to merge", () => {
     expect(check({})).toBeNull();
     expect(check({ requiredChecks: "none" })).toBeNull();
+    expect(check({ reviewDecision: "none" })).toBeNull();
   });
 
   it.each<[string, Partial<NormalizedPR>]>([
@@ -70,7 +71,20 @@ describe("mergeFailure", () => {
     ["checks are failing", { requiredChecks: "failing" }],
     ["checks are still running", { requiredChecks: "pending" }],
     ["requested changes", { reviewDecision: "changesRequested" }],
-    ["not approved", { reviewDecision: "none" }],
+    [
+      "requested changes",
+      {
+        reviewDecision: "none",
+        reviewers: [
+          {
+            login: "ana-dev",
+            isBot: false,
+            review: { verdict: "changesRequested", commitSha: "older" },
+          },
+        ],
+      },
+    ],
+    ["not approved", { reviewDecision: "reviewRequired" }],
     ["unresolved", { unresolvedThreads: 1 }],
     ["still checking", { mergeState: "unknown" }],
     ["not ready", { latestRun: { id: "1", where: "local", state: "failed" } }],

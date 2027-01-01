@@ -41,7 +41,7 @@ const pr: NormalizedPR = {
   latestRun: null,
 };
 const readiness: MergeReadiness = {
-  review: { ok: true, count: 2 },
+  review: { ok: true, isRequired: true, count: 2 },
   checks: { ok: true, state: "passing" },
   conflicts: { ok: true, state: "none" },
 };
@@ -98,6 +98,13 @@ describe("MergeConfirmDialog", () => {
     expect(onMerge).toHaveBeenCalledExactlyOnceWith("1111111aaaa");
   });
 
+  it("says that nobody has to review, instead of calling it approved", () => {
+    const review = { ok: true, isRequired: false, count: 0 };
+    setup({ readiness: { ...readiness, review } });
+    expect(screen.getByText("No review required")).toBeTruthy();
+    expect(screen.queryByText("Approved")).toBeNull();
+  });
+
   it.each(["{Enter}", "{Escape}"])(
     "merges nothing when %s is the first key",
     async (key) => {
@@ -111,7 +118,7 @@ describe("MergeConfirmDialog", () => {
   );
 
   it.each<[string, Partial<MergeReadiness>]>([
-    ["Not approved yet", { review: { ok: false, count: 0 } }],
+    ["Not approved yet", { review: { ok: false, isRequired: true, count: 0 } }],
     [
       "Required checks are failing",
       { checks: { ok: false, state: "failing" } },

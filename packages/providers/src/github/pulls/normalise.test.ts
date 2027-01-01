@@ -84,6 +84,13 @@ describe("normalizePull", () => {
     expect(normalize({}, checks).requiredChecks).toBe(expected);
   });
 
+  it("requires a review unless GitHub says that none is needed", () => {
+    expect(normalize({ reviewDecision: null }).reviewDecision).toBe("none");
+    expect(normalize({ reviewDecision: "SOMETHING_NEW" }).reviewDecision).toBe(
+      "reviewRequired",
+    );
+  });
+
   it("never calls checks fine when GitHub could not say", () => {
     expect(normalize({}, null).requiredChecks).toBe("pending");
   });

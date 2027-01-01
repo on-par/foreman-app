@@ -50,9 +50,10 @@ function whyNotReady(pr: NormalizedPR, viewer: Viewer): string {
     return "The pull request has merge conflicts.";
   if (checks.state === "failing") return "Required checks are failing.";
   if (checks.state === "pending") return "Required checks are still running.";
-  if (pr.reviewDecision === "changesRequested")
-    return "A reviewer requested changes.";
-  if (!review.ok) return "The pull request is not approved yet.";
+  if (!review.ok)
+    return pr.reviewDecision === "reviewRequired"
+      ? "The pull request is not approved yet."
+      : "A reviewer requested changes.";
   if (pr.unresolvedThreads > 0)
     return "The pull request has unresolved review threads.";
   if (!conflicts.ok) return "GitHub is still checking for merge conflicts.";
