@@ -4,3 +4,9 @@ export type {
   SchedulerEvent,
   TriageSnapshot,
 } from "./model";
+export {
+  isSettled,
+  type SchedulerState,
+  scheduleRefresh,
+  startScheduler,
+} from "./scheduler";

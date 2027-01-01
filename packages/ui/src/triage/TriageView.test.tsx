@@ -440,6 +440,23 @@ describe("data states", () => {
     ).toBeTruthy();
   });
 
+  it("refreshes only when GitHub allows it again", () => {
+    const retryAt = "2026-12-13T16:50:41Z";
+    const data: TriageData = {
+      state: "rateLimited",
+      view: viewModel([]),
+      updatedAt,
+      retryAt,
+    };
+    const refresh = () =>
+      screen.getByRole<HTMLButtonElement>("button", { name: "Refresh" });
+    const { rerender } = render(<TriageView {...defaults} data={data} />);
+    expect(refresh().disabled).toBe(true);
+
+    rerender(<TriageView {...defaults} data={data} now={new Date(retryAt)} />);
+    expect(refresh().disabled).toBe(false);
+  });
+
   it("offers exactly one way to reconnect", async () => {
     const onReconnect = vi.fn();
     const user = setup({ data: { state: "disconnected", onReconnect } });

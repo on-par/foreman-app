@@ -1,0 +1,59 @@
+{
+  "data": {
+    "rateLimit": {
+      "cost": 1,
+      "limit": 5000,
+      "remaining": 4900,
+      "resetAt": "@NOW@"
+    },
+    "viewer": {
+      "login": "mrivera-dev"
+    },
+    "allRequested": {
+      "nodes": [
+        {
+          "id": "PR_3"
+        }
+      ]
+    },
+    "requested": {
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+      },
+      "nodes": [
+        {
+          "id": "PR_3"
+        }
+      ]
+    },
+    "authored": {
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+      },
+      "nodes": [
+        {
+          "id": "PR_1"
+        },
+        {
+          "id": "PR_2"
+        },
+        {
+          "id": "PR_4"
+        }
+      ]
+    },
+    "reviewed": {
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+      },
+      "nodes": [
+        {
+          "id": "PR_3"
+        }
+      ]
+    }
+  }
+}

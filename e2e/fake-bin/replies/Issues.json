@@ -1,0 +1,78 @@
+{
+  "data": {
+    "rateLimit": {
+      "cost": 1,
+      "limit": 5000,
+      "remaining": 4900,
+      "resetAt": "@NOW@"
+    },
+    "viewer": {
+      "login": "mrivera-dev"
+    },
+    "repository": {
+      "issues": {
+        "totalCount": 2,
+        "pageInfo": {
+          "hasNextPage": false,
+          "endCursor": null
+        },
+        "nodes": [
+          {
+            "id": "I_239",
+            "number": 239,
+            "title": "CSV import drops rows with a trailing comma",
+            "url": "https://github.com/tallgrass/ledger-web/issues/239",
+            "updatedAt": "@NOW@",
+            "author": {
+              "__typename": "User",
+              "login": "tolu-dev"
+            },
+            "repository": {
+              "name": "ledger-web",
+              "owner": {
+                "login": "tallgrass"
+              }
+            },
+            "labels": {
+              "nodes": [
+                {
+                  "name": "bug"
+                }
+              ]
+            },
+            "assignees": {
+              "nodes": []
+            }
+          },
+          {
+            "id": "I_233",
+            "number": 233,
+            "title": "Saved views load twice",
+            "url": "https://github.com/tallgrass/ledger-web/issues/233",
+            "updatedAt": "@NOW@",
+            "author": {
+              "__typename": "User",
+              "login": "tolu-dev"
+            },
+            "repository": {
+              "name": "ledger-web",
+              "owner": {
+                "login": "tallgrass"
+              }
+            },
+            "labels": {
+              "nodes": [
+                {
+                  "name": "bug"
+                }
+              ]
+            },
+            "assignees": {
+              "nodes": []
+            }
+          }
+        ]
+      }
+    }
+  }
+}

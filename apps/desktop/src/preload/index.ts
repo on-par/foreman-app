@@ -28,6 +28,7 @@ const channels: Record<Channel, true> = {
   "checks:runs": true,
   "issues:list": true,
   "issues:get": true,
+  "issues:repositories": true,
   "actions:request": true,
   "actions:confirm": true,
   "actions:cancel": true,

@@ -36,7 +36,14 @@ import {
   useIsNarrow,
   useTriageKeyboard,
 } from "@foreman-app/ui";
-import { useLayoutEffect, useReducer, useRef, useState } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { errorCode, log } from "../../shared/log";
 import { ChecksDialog } from "./ChecksDialog";
 import { useLoad } from "./useLoad";
@@ -50,8 +57,18 @@ interface LoadedList {
 /** What one refresh brings. The screen keeps the last list by itself. */
 export type TriageResult =
   | ({ state: "ready" } & LoadedList)
-  | { state: "rateLimited"; retryAt: string }
-  | { state: "disconnected" };
+  | (Problem & {
+      /** The list from before, for a screen that has just opened. */
+      last?: LoadedList;
+    });
+
+type Problem =
+  | { state: "disconnected" }
+  | { state: "failed" }
+  | { state: "rateLimited"; retryAt: string };
+
+/** `loading` says that a refresh has started. */
+export type LiveTriage = TriageResult | { state: "loading"; last?: LoadedList };
 
 export interface ActionRequest {
   action: TrackedAction;
@@ -81,7 +98,12 @@ export interface TriageScreenProps
   /** The host keeps this, so it outlives the screen. */
   ui: TriageUiState;
   onUiChange: (change: Partial<TriageUiState>) => void;
-  load: () => Promise<TriageResult>;
+  load: () => Promise<LiveTriage>;
+  /**
+   * For a host that refreshes by itself: the newest it has. Each new object is
+   * applied. The screen then calls `load` only when the user asks.
+   */
+  live?: LiveTriage;
   act: (request: ActionRequest) => Promise<ActionResult>;
   ci: CiProvider;
   onCopy: (text: string) => void;
@@ -108,6 +130,7 @@ export function TriageScreen({
   ui,
   onUiChange,
   load,
+  live,
   act,
   ci,
   onCopy,
@@ -122,9 +145,8 @@ export function TriageScreen({
 }: TriageScreenProps) {
   const { now, product } = viewProps;
   const [list, setList] = useState<LoadedList | null>(null);
-  const [problem, setProblem] = useState<
-    Exclude<TriageResult, { state: "ready" }> | { state: "failed" } | null
-  >(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   /** The row that must not move, and the groups it was in when that began. */
   const [pin, setPin] = useState<{
     id: string | null;
@@ -146,27 +168,50 @@ export function TriageScreen({
     shownGroups.current = groups;
   });
 
-  const loadList = async () => {
-    const asOf = actions;
-    try {
-      return { result: await load(), asOf };
-    } catch (error) {
-      log("warn", "triage.load", errorCode(error));
-      return { result: { state: "failed" } as const, asOf };
-    }
+  /** The actions when the newest refresh began. It cannot know later ones. */
+  const asOf = useRef(actions);
+  const show = (next: LoadedList) => {
+    setPin({ id: keyboard.pinnedId(), groups: shownGroups.current });
+    setList(next);
+    dispatch({ type: "refreshed", asOf: asOf.current });
   };
-  const refresh = useLoad("triage.load", "", loadList, ({ result, asOf }) => {
-    // A list that is already on screen stays there.
-    if (result.state === "failed" && list) return;
-    if (result.state !== "ready") {
-      setProblem(result);
+  const apply = (result: LiveTriage) => {
+    setIsRefreshing(result.state === "loading");
+    if (result.state === "ready") {
+      show(result);
+      setProblem(null);
       return;
     }
-    setPin({ id: keyboard.pinnedId(), groups: shownGroups.current });
-    setList(result);
-    setProblem(null);
-    dispatch({ type: "refreshed", asOf });
-  });
+    const { last } = result;
+    if (last && last.updatedAt !== list?.updatedAt) show(last);
+    if (result.state === "loading") asOf.current = actions;
+    // A list that is already on screen stays there.
+    else
+      setProblem(result.state === "failed" && (list ?? last) ? null : result);
+  };
+
+  /** The first load is not the user's, so a live host has it already. */
+  const isAsked = useRef(false);
+  const loadList = async (): Promise<LiveTriage> => {
+    if (live && !isAsked.current) return live;
+    asOf.current = actions;
+    setIsRefreshing(true);
+    try {
+      return await load();
+    } catch (error) {
+      log("warn", "triage.load", errorCode(error));
+      return { state: "failed" };
+    }
+  };
+  const reload = useLoad("triage.load", "", loadList, apply);
+  const refresh = () => {
+    isAsked.current = true;
+    reload();
+  };
+  const applyLive = useEffectEvent(apply);
+  useEffect(() => {
+    if (live) applyLive(live);
+  }, [live]);
 
   /** A new filter or order is the user's own move, so it ends the pin. */
   const changeFilters = (change: Partial<TriageUiState>) => {
@@ -282,6 +327,7 @@ export function TriageScreen({
           })
         }
         onRefresh={refresh}
+        isRefreshing={isRefreshing}
         collapsedGroups={ui.collapsedGroups}
         onToggleGroup={(name) =>
           onUiChange({ collapsedGroups: toggle(ui.collapsedGroups, name) })
