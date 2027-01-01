@@ -1,0 +1,23 @@
+{
+  "data": {
+    "rateLimit": {
+      "cost": 1,
+      "limit": 5000,
+      "remaining": 4900,
+      "resetAt": "@NOW@"
+    },
+    "viewer": {
+      "login": "mrivera-dev",
+      "repositories": {
+        "nodes": [
+          {
+            "name": "ledger-docs",
+            "owner": {
+              "login": "tallgrass"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

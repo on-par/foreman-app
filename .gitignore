@@ -1,5 +1,6 @@
 node_modules/
 out/
+dist/
 .tsbuild/
 coverage/
 test-results/

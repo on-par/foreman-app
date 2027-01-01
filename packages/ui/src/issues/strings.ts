@@ -69,7 +69,7 @@ export const strings = {
       case "notPermitted":
         return "You do not have permission to do this.";
       case "refused":
-        return `GitHub refused: ${failure.reason}`;
+        return `Not done: ${failure.reason}`;
       case "headMoved":
       case "failed":
         return "That did not work. Try again.";

@@ -131,7 +131,7 @@ describe("MergeConfirmDialog", () => {
     });
 
     expect(screen.getByRole("alert").textContent).toContain(
-      "GitHub refused the merge: A review is missing.",
+      "Not merged: A review is missing.",
     );
     await user.click(button("Try again"));
     expect(onMerge).toHaveBeenCalledExactlyOnceWith("1111111aaaa");

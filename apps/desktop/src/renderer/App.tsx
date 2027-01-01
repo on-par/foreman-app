@@ -1,12 +1,14 @@
-import { Heading, Link } from "@primer/react";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { errorCode, log } from "../shared/log";
+import { lazy, Suspense, useSyncExternalStore } from "react";
+import { addLogSink, errorCode } from "../shared/log";
+import { RealApp } from "./app/RealApp";
+
+// The main process keeps the log file.
+addLogSink((level, id, code) => {
+  window.foreman.invoke("log:write", level, id, code).catch((error) => {
+    // Not through `log`, which would come straight back here.
+    console.warn(`warn log.write ${errorCode(error)}`);
+  });
+});
 
 // Builds drop this branch, so the gallery never ships.
 const Gallery = import.meta.env.DEV
@@ -40,29 +42,5 @@ export function App() {
       </Suspense>
     );
   }
-  return <Home />;
-}
-
-function Home() {
-  const [version, setVersion] = useState<string>();
-
-  useEffect(() => {
-    window.foreman.getVersion().then(setVersion, (error: unknown) => {
-      log("warn", "app.version", errorCode(error));
-    });
-  }, []);
-
-  return (
-    <main>
-      <Heading as="h1">Foreman</Heading>
-      {version && <p>Version {version}</p>}
-      {Gallery && (
-        <p>
-          <Link href="#/fixtures">App on fixtures</Link>
-          {" · "}
-          <Link href="#/gallery">Component gallery</Link>
-        </p>
-      )}
-    </main>
-  );
+  return <RealApp />;
 }

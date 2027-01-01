@@ -115,6 +115,15 @@ it("has no button on a row when the host cannot open jobs", async () => {
   expect(screen.queryByRole("button", { name: /Report date/ })).toBeNull();
 });
 
+it("cancels an active job, and offers that for no ended one", async () => {
+  const onCancelJob = vi.fn();
+  const { user } = await openMenu({ onCancelJob });
+  const buttons = screen.getAllByRole("button", { name: /^Cancel/ });
+  expect(buttons).toHaveLength(1);
+  await user.click(buttons[0] as HTMLElement);
+  expect(onCancelJob).toHaveBeenCalledExactlyOnceWith("review-7");
+});
+
 it("offers the history only when the host has one", async () => {
   const onShow = vi.fn();
   const { user } = await openMenu({ history: { count: 40, onShow } });

@@ -1,0 +1,54 @@
+.fm-cloud,
+.fm-cloud-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-16);
+}
+.fm-cloud :is(h2, h3, p),
+.fm-cloud-form p {
+  margin: 0;
+}
+.fm-cloud-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fm-cloud-heading h2 {
+  font-size: var(--text-title-size-medium);
+}
+.fm-cloud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base-size-8);
+}
+.fm-cloud-form .fm-cloud-actions {
+  justify-content: flex-end;
+}
+.fm-cloud-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--base-size-8);
+  padding: var(--base-size-16) var(--base-size-20);
+}
+.fm-cloud-list h3 {
+  font-size: var(--text-body-size-medium);
+}
+.fm-cloud-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fm-cloud-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base-size-8) var(--base-size-12);
+  padding: var(--base-size-8) 0;
+  border-top: 1px solid var(--borderColor-muted);
+}
+.fm-cloud-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,63 @@
+{
+  "data": {
+    "rateLimit": {
+      "cost": 1,
+      "limit": 5000,
+      "remaining": 4900,
+      "resetAt": "@NOW@"
+    },
+    "viewer": {
+      "login": "mrivera-dev"
+    },
+    "repository": {
+      "pullRequest": {
+        "statusCheckRollup": {
+          "contexts": {
+            "pageInfo": {
+              "hasNextPage": false,
+              "endCursor": null
+            },
+            "nodes": [
+              {
+                "__typename": "CheckRun",
+                "id": "CR_1",
+                "name": "build",
+                "status": "COMPLETED",
+                "conclusion": "@BUILD@",
+                "detailsUrl": "https://github.com/tallgrass/ledger-web/actions/runs/1001/job/1",
+                "isRequired": true,
+                "checkSuite": {
+                  "workflowRun": {
+                    "databaseId": 1001,
+                    "event": "pull_request",
+                    "workflow": {
+                      "name": "Tests"
+                    }
+                  }
+                }
+              },
+              {
+                "__typename": "CheckRun",
+                "id": "CR_5",
+                "name": "coverage",
+                "status": "COMPLETED",
+                "conclusion": "SUCCESS",
+                "detailsUrl": "https://github.com/tallgrass/ledger-web/actions/runs/1001/job/1",
+                "isRequired": false,
+                "checkSuite": {
+                  "workflowRun": {
+                    "databaseId": 1001,
+                    "event": "pull_request",
+                    "workflow": {
+                      "name": "Tests"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

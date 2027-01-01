@@ -155,7 +155,7 @@ describe("ChecksPanel", () => {
     });
 
     expect(screen.getByRole("alert").textContent).toContain(
-      "GitHub refused the re-run: The run is too old.",
+      "Not re-run: The run is too old.",
     );
     await userEvent.click(rerunButton()!);
     expect(onRerun).toHaveBeenCalledTimes(1);

@@ -8,8 +8,13 @@ import {
   shell,
   type WebContents,
 } from "electron";
-import { createIpcHandler } from "./ipc";
-import { errorCode, log } from "../shared/log";
+import type { Channel } from "../shared/ipc";
+import { addLogSink, errorCode, log } from "../shared/log";
+import { compose } from "./compose";
+import { createIpcHandler, createSend } from "./ipc";
+import { createLogFile } from "./log-file";
+import { createNodeProcess } from "./process/node-process";
+import { createUserPath, testBinDir } from "./process/path";
 import { isAllowedExternalUrl, isSameDocument } from "./urls";
 
 const rendererUrl =
@@ -22,6 +27,22 @@ const startHash =
     ? "#/fixtures"
     : "";
 
+addLogSink(createLogFile(join(app.getPath("logs"), "main.log")));
+
+/** Ends every command the app started, when the app itself ends. */
+const shutdown = new AbortController();
+const userPath = createUserPath({
+  env: process.env,
+  binDir: testBinDir(app.isPackaged, process.env),
+  log,
+});
+const commands = createNodeProcess({
+  userPath,
+  env: process.env,
+  shutdown: shutdown.signal,
+  log,
+});
+
 const isRendererUrl = (url: string) => isSameDocument(url, rendererUrl);
 
 /** Our own page may write text to the clipboard, for Copy link. Nothing else. */
@@ -33,6 +54,7 @@ const isAllowedPermission = (contents: WebContents | null, name: string) =>
 function exitOnFatal(id: string) {
   return (error: unknown) => {
     log("error", id, errorCode(error));
+    shutdown.abort();
     app.exit(1);
   };
 }
@@ -83,7 +105,39 @@ app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
 
-void app.whenReady().then(() => {
+app.on("will-quit", (event) => {
+  if (shutdown.signal.aborted) return;
+  // Stay until they have ended, because one that ignores the first signal is
+  // killed a few seconds later.
+  event.preventDefault();
+  shutdown.abort();
+  // Not at once: Electron ignores a quit from within this event.
+  void commands.ended().finally(() => setImmediate(() => app.quit()));
+});
+
+function registerIpc() {
+  const handlers = compose(
+    {
+      log,
+      process: commands,
+      dataDir: app.getPath("userData"),
+      send: createSend((event, payload) => {
+        for (const window of BrowserWindow.getAllWindows())
+          window.webContents.send(event, payload);
+      }, log),
+    },
+    app.getVersion(),
+  );
+  const handle = <C extends Channel>(channel: C) => {
+    ipcMain.handle(
+      channel,
+      createIpcHandler(channel, isRendererUrl, handlers[channel], log),
+    );
+  };
+  (Object.keys(handlers) as Channel[]).forEach(handle);
+}
+
+function start() {
   session.defaultSession.setPermissionCheckHandler(isAllowedPermission);
   session.defaultSession.setPermissionRequestHandler(
     (contents, permission, callback) => {
@@ -92,17 +146,23 @@ void app.whenReady().then(() => {
       callback(isAllowed);
     },
   );
-  ipcMain.handle(
-    "app:getVersion",
-    createIpcHandler(
-      "app:getVersion",
-      isRendererUrl,
-      () => app.getVersion(),
-      log,
-    ),
-  );
+  registerIpc();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+  app.on("second-instance", () => {
+    const [window] = BrowserWindow.getAllWindows();
+    if (!window) {
+      createWindow();
+      return;
+    }
+    if (window.isMinimized()) window.restore();
+    window.focus();
+  });
   createWindow();
-});
+}
+
+// A second app on the same data would take over the first one's jobs and
+// delete their workspaces.
+if (app.requestSingleInstanceLock()) void app.whenReady().then(start);
+else app.quit();

@@ -19,7 +19,7 @@ Rules for every contributor, human or agent. Decisions live in [docs/adr](docs/a
 6. Docs are this file, the ADRs and a short README. No other documentation folders. Change an architecture decision with a new ADR.
 7. Never read, create, print, commit or store a secret value. Tokens belong to each CLI's own login or to the OS keychain through Electron `safeStorage`. If a task seems to need a secret, stop and ask.
 8. Merge is a user-confirmed action: squash only, with `--match-head-commit`, never `--admin` or `--auto`. A job or agent never merges on its own.
-9. Never add vendor, pricing or infrastructure details of any hosted service to this repo. Cloud-only code lives in the private repo behind `capabilities.cloudRuns`.
+9. Never add vendor, pricing or infrastructure details of any hosted service to this repo. Cloud-only code lives in the private repo behind `capabilities.cloudRuns`. The one exception is the thin client for the service's public MCP endpoint (ADR 0017).
 10. Harness adapters: re-verify the CLI's flags against its official docs when you build or change the adapter, record real fixtures, and update ADR 0006.
 
 ## Consuming `core` and `ui` from another repo
@@ -31,4 +31,4 @@ Rules for every contributor, human or agent. Decisions live in [docs/adr](docs/a
 
 ## ADR index
 
-0001 record decisions, 0002 Electron and build tool, 0003 monorepo and npm, 0004 UI stack and theming, 0005 layering, 0006 harness adapter contract, 0007 provider adapter contract, 0008 GitHub access, 0009 multi-account profiles, 0010 background jobs, 0011 local persistence, 0012 tests and quality gates, 0013 secrets, 0014 feature flags, 0015 relationship to Foreman Cloud, 0016 MCP as the action layer.
+0001 record decisions, 0002 Electron and build tool, 0003 monorepo and npm, 0004 UI stack and theming, 0005 layering, 0006 harness adapter contract, 0007 provider adapter contract, 0008 GitHub access, 0009 multi-account profiles, 0010 background jobs, 0011 local persistence, 0012 tests and quality gates, 0013 secrets, 0014 feature flags, 0015 relationship to Foreman Cloud, 0016 MCP as the action layer, 0017 thin Foreman Cloud client, 0018 macOS packaging.

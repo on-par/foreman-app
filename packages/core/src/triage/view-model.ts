@@ -21,7 +21,10 @@ export interface TriageUiState {
   favorites: readonly string[];
   /** PR id to the `updatedAt` it had when it was muted. */
   mutes: Readonly<Record<string, string>>;
+  /** Groups that show all their rows, not only the first ones. */
   expandedGroups: readonly GroupName[];
+  /** Groups that show only their heading. */
+  collapsedGroups: readonly GroupName[];
 }
 
 export interface TriageViewModel {
@@ -44,6 +47,7 @@ export const defaultTriageUiState: TriageUiState = {
   favorites: [],
   mutes: {},
   expandedGroups: [],
+  collapsedGroups: [],
 };
 
 /** Most urgent first. A record, so a new reason cannot be left out. */

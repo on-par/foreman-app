@@ -29,7 +29,7 @@ export const strings = {
       case "notPermitted":
         return "You do not have permission to re-run these checks.";
       case "refused":
-        return `GitHub refused the re-run: ${failure.reason}`;
+        return `Not re-run: ${failure.reason}`;
       case "failed":
         return "The re-run did not start. Try again.";
     }

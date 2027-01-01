@@ -8,7 +8,8 @@
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
-    "build": "electron-vite build"
+    "build": "electron-vite build",
+    "package:mac": "electron-vite build && electron-builder --config electron-builder.config.ts --mac dmg --arm64 --publish never"
   },
   "dependencies": {
     "@foreman-app/core": "*",
@@ -27,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "vite": "^8.4.6"
   }

@@ -65,8 +65,8 @@ export const strings = {
           : "You do not have permission to do this.";
       case "refused":
         return action === "merge"
-          ? `GitHub refused the merge: ${failure.reason}`
-          : `GitHub refused: ${failure.reason}`;
+          ? `Not merged: ${failure.reason}`
+          : `Not done: ${failure.reason}`;
       case "failed":
         return "That did not work. Try again.";
     }

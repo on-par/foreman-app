@@ -94,8 +94,9 @@ export const strings = {
             stale,
             ` ${plural(stale, "has", "have")} had no activity in 30 days or more.`,
           ],
-    updated: (at: string, org: string) =>
-      `Updated ${new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })} · ${org} on GitHub`,
+    updated: (at: string, now: Date, org: string) =>
+      `Updated ${duration(now.getTime() - Date.parse(at))} ago · ${org} on GitHub`,
+    refreshing: (updated: string) => `${updated} · Refreshing…`,
     loading: "Loading from GitHub",
   },
   groups,
