@@ -111,7 +111,8 @@ app.on("will-quit", (event) => {
   // killed a few seconds later.
   event.preventDefault();
   shutdown.abort();
-  void commands.ended().finally(() => app.quit());
+  // Not at once: Electron ignores a quit from within this event.
+  void commands.ended().finally(() => setImmediate(() => app.quit()));
 });
 
 function registerIpc() {

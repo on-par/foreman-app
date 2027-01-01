@@ -24,6 +24,9 @@ import { register } from "./register";
 
 // Real git on local repositories. `gh` and the agent are scripts.
 
+// These tests run side by side, and each start would clear the others' mocks.
+vi.setConfig({ clearMocks: false });
+
 /** Answers from the files in $HOME/gh, and notes who asked for what. */
 const fakeGh = `#!/bin/sh
 echo "$GH_CONFIG_DIR $*" >> "$HOME/gh.log"
