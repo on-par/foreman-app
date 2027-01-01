@@ -30,4 +30,4 @@ export type {
   ProcessSpec,
   StopSignal,
 } from "./process-port";
-export { hasSecretShape, isSecretName } from "./secret-shapes";
+export { hasSecretShape, isSecretName, maskSecrets } from "./secret-shapes";
