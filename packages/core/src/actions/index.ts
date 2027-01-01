@@ -30,3 +30,10 @@ export {
   type ReadActionId,
   type WriteActionId,
 } from "./catalog";
+export { type Confirmations, createConfirmations } from "./confirm";
+export {
+  type Authorization,
+  authorize,
+  mergeFailure,
+  pullRequestFailure,
+} from "./service";
