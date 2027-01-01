@@ -82,7 +82,14 @@ function createActions(
     if (harness !== null)
       return perform({ action: "startJob", job: job({ profileId, harness }) });
     log("warn", "action.startJob", "NO_HARNESS");
-    return Promise.resolve(failed);
+    return Promise.resolve({
+      ok: false,
+      failure: {
+        code: "refused",
+        reason:
+          "Foreman has not found a coding agent. Install Claude Code, or try again in a moment.",
+      },
+    });
   };
 
   return {
