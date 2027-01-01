@@ -74,7 +74,7 @@ export function RealApp() {
     env.harnesses.find(({ installed }) => installed);
   const triage = useTriage(active);
   const actions = useActions(active, harness?.id ?? null);
-  const { jobs, markAllRead } = useJobs();
+  const { jobs, cancel, markAllRead } = useJobs();
   const cloud = useCloud();
 
   const now = useNow();
@@ -150,6 +150,7 @@ export function RealApp() {
         ci={{ ...triage.ci, rerun: actions.rerun ?? undefined }}
         onCopy={copy}
         onViewRun={() => setShowsJobs(true)}
+        offersAgentJobs={false} // The run engine only does Fix and Implement.
         onReconnect={startConnect}
         onConnect={open("runs")}
       />
@@ -199,6 +200,7 @@ export function RealApp() {
         anchorRef={bell}
         menu={menu}
         now={now}
+        onCancelJob={cancel}
         onMarkAllRead={markAllRead}
       />
     </AppShell>

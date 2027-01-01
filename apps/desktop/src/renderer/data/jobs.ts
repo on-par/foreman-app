@@ -4,6 +4,7 @@ import { errorCode, log } from "../../shared/log";
 
 export interface JobsData {
   jobs: readonly JobSummary[];
+  cancel: (id: string) => void;
   markAllRead: () => void;
 }
 
@@ -22,6 +23,9 @@ export function useJobs(): JobsData {
 
   return {
     jobs,
+    cancel: (id) => {
+      window.foreman.invoke("jobs:cancel", id).catch(warn("jobs.cancel"));
+    },
     markAllRead: () => {
       window.foreman
         .invoke("jobs:markRead")

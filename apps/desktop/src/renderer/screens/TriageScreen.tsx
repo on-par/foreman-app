@@ -109,6 +109,8 @@ export interface TriageScreenProps
   onCopy: (text: string) => void;
   onHideRepo?: (repo: NormalizedPR["repo"]) => void;
   onViewRun: (row: TriageRow) => void;
+  /** Send agent, which offers every job type. Left out, it is offered. */
+  offersAgentJobs?: boolean;
   onReconnect: () => void;
   onSecurity?: (row: TriageRow) => void;
   onConnect?: () => void;
@@ -136,6 +138,7 @@ export function TriageScreen({
   onCopy,
   onHideRepo,
   onViewRun,
+  offersAgentJobs = true,
   onReconnect,
   onSecurity,
   onConnect,
@@ -365,7 +368,7 @@ export function TriageScreen({
             row,
             primaryAction(row, capabilities),
             {
-              sendAgent: openOverlay("jobs"),
+              sendAgent: offersAgentJobs ? openOverlay("jobs") : undefined,
               viewRun: onViewRun,
               quickUpdate: run("quickUpdate"),
               merge: open("merge"),
@@ -395,8 +398,9 @@ export function TriageScreen({
                 review: ({ pr }) => window.open(pr.url, "_blank"),
                 security: onSecurity,
                 approve: open("approve"),
-                sendAgent: ({ pr }, job) =>
-                  void start("sendAgent", pr, { job }),
+                sendAgent: offersAgentJobs
+                  ? ({ pr }, job) => void start("sendAgent", pr, { job })
+                  : undefined,
               }}
               isNarrow={isNarrow}
               overlay={overlay?.prId === id ? overlay.kind : null}

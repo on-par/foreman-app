@@ -23,6 +23,8 @@ export interface JobsMenuProps {
   now: Date;
   /** Without it the rows are not buttons. */
   onOpenJob?: (id: string) => void;
+  /** Without it a waiting or running job has no Cancel button. */
+  onCancelJob?: (id: string) => void;
   onMarkAllRead: () => void;
   history?: { count: number; onShow: () => void };
 }
@@ -34,6 +36,7 @@ export function JobsMenu({
   menu: { active, ended, needsReview },
   now,
   onOpenJob,
+  onCancelJob,
   onMarkAllRead,
   history,
 }: JobsMenuProps) {
@@ -44,6 +47,11 @@ export function JobsMenu({
       job={job}
       now={now}
       onOpen={onOpenJob && (() => onOpenJob(job.id))}
+      onCancel={
+        onCancelJob && !("elapsedMs" in job)
+          ? () => onCancelJob(job.id)
+          : undefined
+      }
     />
   );
   return (
@@ -106,10 +114,12 @@ function JobRow({
   job,
   now,
   onOpen,
+  onCancel,
 }: {
   job: JobsMenuModel["active" | "ended"][number];
   now: Date;
   onOpen?: () => void;
+  onCancel?: () => void;
 }) {
   const elapsed = elapsedMs(job, now);
   const { repo, number, title } = job.target;
@@ -145,6 +155,16 @@ function JobRow({
         </button>
       ) : (
         <div className="fm-job">{content}</div>
+      )}
+      {onCancel && (
+        <Button
+          size="small"
+          className="fm-job-cancel"
+          aria-label={strings.cancelJob(job.type, number)}
+          onClick={onCancel}
+        >
+          {strings.cancel}
+        </Button>
       )}
     </li>
   );

@@ -29,6 +29,9 @@ export const strings = {
   needsReview: "Needs review",
   totals: ({ drafts, jobs }: { drafts: number; jobs: number }) =>
     `${count(drafts, "draft")} across ${count(jobs, "job")}`,
+  cancel: "Cancel",
+  cancelJob: (type: JobType, number: number) =>
+    `Cancel ${types[type]} on #${number}`,
   empty: "No jobs yet.",
   types,
   states,

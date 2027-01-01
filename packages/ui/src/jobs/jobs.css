@@ -92,3 +92,6 @@ button.fm-job:hover {
   flex-shrink: 0;
   margin-inline-start: auto;
 }
+.fm-jobs .fm-job-cancel {
+  margin: 0 var(--base-size-20) var(--base-size-12);
+}

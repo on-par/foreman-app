@@ -179,7 +179,7 @@ it("shows why an action failed and lets the user try again or dismiss it", async
   });
 
   expect(screen.getByRole("alert").textContent).toContain(
-    "GitHub refused: The branch is protected.",
+    "Not done: The branch is protected.",
   );
   await user.click(screen.getByRole("button", { name: "Update branch" }));
   expect(quickUpdate).toHaveBeenCalledTimes(1);
