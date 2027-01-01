@@ -91,13 +91,20 @@ export function register({
         "This account is no longer in Foreman.",
         "NO_PROFILE",
       );
+    const { login } = profile.hostAccount;
+    // `gh` answers with any login it finds, so an unnamed one proves nothing.
+    if (!login)
+      throw new JobProblem(
+        "This account is signed out of GitHub. Sign in again, then start the job again.",
+        "UNKNOWN_ACCOUNT",
+      );
     const fromGitHub = createJobsGitHub(process, profile, log);
     const { title } =
       request.type === "implement"
         ? await fromGitHub.issue(request.target)
         : (github.findPullRequest(profile.id, request.target) ??
           (await fromGitHub.pullRequest(request.target)));
-    return { title, profileName: profile.name };
+    return { title, profileName: profile.name, login };
   };
 
   const workspaces = createWorkspaces({ process, log, dataDir, remoteUrl });

@@ -36,7 +36,11 @@ describe("createUserPath", () => {
       "/opt/tools/bin:relative:/usr/bin:/opt/tools/bin",
     );
     const userPath = createUserPath({ env: { SHELL }, binDir: null, log });
-    await expect(userPath()).resolves.toEqual(["/opt/tools/bin", "/usr/bin"]);
+    const path = await userPath();
+    expect(path.slice(0, 2)).toEqual(["/opt/tools/bin", "/usr/bin"]);
+    expect(path).not.toContain("relative");
+    // Where a tool goes that the user installs while the app runs.
+    expect(path).toContain("/opt/homebrew/bin");
     expect(lines).toEqual([]);
   });
 
@@ -58,8 +62,9 @@ describe("createUserPath", () => {
     const env = { SHELL: await shell("/usr/bin"), FOREMAN_BIN_DIR: dir };
     const path = (isPackaged: boolean) =>
       createUserPath({ env, binDir: testBinDir(isPackaged, env), log })();
-    await expect(path(false)).resolves.toEqual([dir, "/usr/bin"]);
-    await expect(path(true)).resolves.toEqual(["/usr/bin"]);
+    expect((await path(false)).slice(0, 2)).toEqual([dir, "/usr/bin"]);
+    expect((await path(true))[0]).toBe("/usr/bin");
+    expect(await path(true)).not.toContain(dir);
   });
 });
 

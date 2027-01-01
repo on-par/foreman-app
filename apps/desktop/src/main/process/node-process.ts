@@ -1,5 +1,5 @@
 import { setMaxListeners } from "node:events";
-import type { Log, ProcessPort } from "@foreman-app/core";
+import type { Log, ProcessPort, ProcessResult } from "@foreman-app/core";
 import { childEnv } from "./env";
 import { execute } from "./execute";
 import { findBinary } from "./path";
@@ -17,9 +17,12 @@ export function createNodeProcess({
   /** Stops everything that still runs. */
   shutdown: AbortSignal;
   log: Log;
-}): ProcessPort {
+}): ProcessPort & { ended: () => Promise<unknown> } {
   setMaxListeners(0, shutdown); // One for each running command.
+  const running = new Set<Promise<ProcessResult>>();
   return {
+    /** Once every command that runs now has ended. */
+    ended: () => Promise.all(running),
     run: async (spec, { signal, ...options } = {}) => {
       const id = `process.${spec.bin}`;
       const path = await userPath();
@@ -28,7 +31,7 @@ export function createNodeProcess({
         log("debug", id, "NOT_INSTALLED");
         return { status: "notInstalled" };
       }
-      return execute(
+      const result = execute(
         {
           ...options,
           id,
@@ -41,6 +44,8 @@ export function createNodeProcess({
         },
         log,
       );
+      running.add(result);
+      return result.finally(() => running.delete(result));
     },
   };
 }

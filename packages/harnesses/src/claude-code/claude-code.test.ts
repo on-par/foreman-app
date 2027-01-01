@@ -129,8 +129,22 @@ describe("command", () => {
         failIfUnavailable: true,
         allowUnsandboxedCommands: false,
         network: { strictAllowlist: true },
+        filesystem: {
+          denyRead: expect.arrayContaining([
+            "~/Library/Keychains",
+            "~/**/gh/hosts.yml",
+            "~/.npmrc",
+          ]) as string[],
+        },
       },
     });
+  });
+
+  it("gives each run its own package cache, for the caller to remove", () => {
+    const one = claude.command(request);
+    const two = claude.command({ ...request, cwd: "/worktrees/two" });
+    expect(one.tempDir).not.toBe(two.tempDir);
+    expect(one.env.npm_config_cache).toBe(`${one.tempDir}/npm`);
   });
 
   it("gives a read-only run no tool that changes anything", () => {

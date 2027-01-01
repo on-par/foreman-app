@@ -5,8 +5,12 @@ import { ipcContract } from "../../shared/ipc";
 import { transaction } from "./database";
 import { readJson } from "./json";
 
-/** `profileName` is what the profile was called when the job was made. */
-export type StoredJob = Job & { profileName: string };
+export type StoredJob = Job & {
+  /** What the profile was called when the job was made. */
+  profileName: string;
+  /** Its GitHub account at that time. The job runs as no other one (ADR 0009). */
+  login?: string;
+};
 
 export type JobsRepo = ReturnType<typeof createJobsRepo>;
 
@@ -15,6 +19,7 @@ const shared = {
   id: text,
   profileId: text,
   profileName: text,
+  login: text.optional(),
   harness: text,
   notes: text.optional(),
   title: text,

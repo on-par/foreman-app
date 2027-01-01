@@ -68,7 +68,8 @@ export function createUserPath({
       log,
     );
     const path = result.status === "exited" ? parsePath(result.stdout) : [];
-    if (path.length > 0) return path;
+    // The usual places too: the user may install Homebrew while the app runs.
+    if (path.length > 0) return [...new Set([...path, ...fallback])];
     log("warn", "path.shell", "USING_FALLBACK");
     return fallback;
   };

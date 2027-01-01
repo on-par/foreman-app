@@ -22,6 +22,9 @@ const settings = [
   "core.fsmonitor=false",
   "gc.auto=0",
   "maintenance.auto=false",
+  // macOS turns this on, and git then rewrites the names it is given. One that
+  // differs from the repository's would not exclude a submodule any more.
+  "core.precomposeunicode=false",
 ].flatMap((setting) => ["-c", setting]);
 
 export interface GitCommand {

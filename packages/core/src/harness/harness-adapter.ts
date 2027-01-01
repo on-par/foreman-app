@@ -54,6 +54,8 @@ export type HarnessCommand = ProcessSpec & {
   /** The login's variables, and never a credential. */
   env: Readonly<Record<string, string>>;
   cwd: string;
+  /** Only this run uses it, outside `cwd`. The caller removes it afterwards. */
+  tempDir?: string;
 };
 
 /** What a run reports, in the same words for every harness. */

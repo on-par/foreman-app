@@ -22,13 +22,13 @@ export interface RunnerOptions {
   log: Log;
   repo: JobsRepo;
   /** Does the work, and answers with the address of the pull request. */
-  perform: (job: Job, context: JobContext) => Promise<string>;
+  perform: (job: StoredJob, context: JobContext) => Promise<string>;
   /** Removes what a job left on disk. It never rejects. */
   cleanUp: (job: Job) => Promise<void>;
   /** What the user calls the target and the profile of a new job. */
   describe: (
     request: JobRequest,
-  ) => Promise<Pick<StoredJob, "title" | "profileName">>;
+  ) => Promise<Pick<StoredJob, "title" | "profileName" | "login">>;
   onChange: () => void;
   /** The app is closing, and has stopped every command. */
   isClosing: () => boolean;
@@ -62,7 +62,7 @@ export function createRunner({
     return moved;
   };
 
-  const attempt = async (job: Job, { signal }: AbortController) => {
+  const attempt = async (job: StoredJob, { signal }: AbortController) => {
     const onEvent: JobContext["onEvent"] = (event) => {
       repo.append(job.id, event, new Date().toISOString());
       if (event.t !== "session") return;

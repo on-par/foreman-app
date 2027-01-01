@@ -4,7 +4,6 @@ import {
   fixTrigger,
   type HarnessAdapter,
   implementPrompt,
-  type Job,
   type JobType,
   type Log,
   type ProcessPort,
@@ -13,6 +12,7 @@ import {
   type RepoRef,
   type StopSignal,
 } from "@foreman-app/core";
+import type { StoredJob } from "../store/jobs-repo";
 import { JobProblem, Stopped } from "../workspace/problem";
 import type {
   Branch,
@@ -22,11 +22,11 @@ import type {
 import { checkHarness, runAgent, shorten } from "./agent";
 import { createJobsGitHub } from "./github";
 
-export type FixJob = Job & { type: "fix" };
-export type ImplementJob = Job & { type: "implement" };
+export type FixJob = StoredJob & { type: "fix" };
+export type ImplementJob = StoredJob & { type: "implement" };
 
 const performable: readonly JobType[] = ["fix", "implement"];
-export const canPerform = (job: Pick<Job, "type">): boolean =>
+export const canPerform = (job: Pick<StoredJob, "type">): boolean =>
   performable.includes(job.type);
 
 export interface JobContext {
@@ -52,7 +52,7 @@ export function createPerform({
   findProfile: (id: ProfileId) => Promise<Profile | undefined>;
   workspaces: ReturnType<typeof createWorkspaces>;
 }) {
-  const connect = async (job: Job) => {
+  const connect = async (job: StoredJob) => {
     const profile = await findProfile(job.profileId);
     if (!profile)
       throw new JobProblem(
@@ -60,7 +60,14 @@ export function createPerform({
         "NO_PROFILE",
       );
     const github = createJobsGitHub(process, profile, log);
-    return { profile, github, login: await github.confirmAccount() };
+    const login = await github.confirmAccount();
+    // The profile may have got another account since the job was made.
+    if (login.toLowerCase() !== job.login?.toLowerCase())
+      throw new JobProblem(
+        `This job was started as ${job.login ?? "another account"}, but GitHub now answers as ${login}. Start the job again.`,
+        "OTHER_ACCOUNT",
+      );
+    return { profile, github, login };
   };
 
   const stopIfCancelled = ({ signal }: JobContext) => {
@@ -74,7 +81,7 @@ export function createPerform({
     );
 
   /** Everything both kinds of job need before they look at their target. */
-  const prepare = async (job: Job, context: JobContext) => {
+  const prepare = async (job: StoredJob, context: JobContext) => {
     const connected = await connect(job);
     const harness = harnesses.find(({ id }) => id === job.harness);
     if (!harness)
@@ -171,12 +178,19 @@ export function createPerform({
         "The fork of this pull request is gone, so nobody can push to it.",
         "NO_FORK",
       );
-    const mayPush = async (to: RepoRef) =>
-      (await github.repository(to)).canPush;
+    const head = await github.repository(start.repo);
+    // Work that nobody reviewed does not go there. A fork's own is fine.
+    if (!head.isFork && start.name === head.defaultBranch)
+      throw new JobProblem(
+        `Pull request #${number} comes from ${start.name}, the default branch of ${start.repo.owner}/${start.repo.name}. Foreman does not push an agent's work there, so the agent did not start.`,
+        "DEFAULT_BRANCH",
+      );
     const canPush =
-      (await mayPush(start.repo)) ||
+      head.canPush ||
       // The author of a fork can let maintainers push to its branch.
-      (pr.isCrossRepository && pr.maintainerCanModify && (await mayPush(repo)));
+      (pr.isCrossRepository &&
+        pr.maintainerCanModify &&
+        (await github.repository(repo)).canPush);
     if (!canPush) throw noAccess(login, start.repo);
 
     const failed = await github.failedChecks({
@@ -227,7 +241,7 @@ export function createPerform({
     return pr.url;
   };
 
-  return (job: Job, context: JobContext): Promise<string> => {
+  return (job: StoredJob, context: JobContext): Promise<string> => {
     switch (job.type) {
       case "implement":
         return implement(job, context);

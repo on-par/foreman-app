@@ -28,6 +28,7 @@ const MAX_LOGS = 5;
 
 const repository = z.object({
   viewerPermission: z.string(),
+  isFork: z.boolean(),
   defaultBranchRef: z.object({ name: z.string() }).nullable(),
 });
 const pullRequest = z.object({
@@ -145,17 +146,18 @@ export function createJobsGitHub(
     },
 
     repository: async (repo: RepoRef) => {
-      const { viewerPermission, defaultBranchRef } = await read(
+      const { viewerPermission, isFork, defaultBranchRef } = await read(
         "job.repository",
         `repository ${slug(repo)}`,
         [
           ...["repo", "view", slug(repo)],
-          ...["--json", "viewerPermission,defaultBranchRef"],
+          ...["--json", "viewerPermission,isFork,defaultBranchRef"],
         ],
         repository,
       );
       return {
         canPush: ["ADMIN", "MAINTAIN", "WRITE"].includes(viewerPermission),
+        isFork,
         /** Null in an empty repository. */
         defaultBranch: defaultBranchRef?.name || null,
       };

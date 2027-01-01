@@ -31,6 +31,17 @@ addLogSink(createLogFile(join(app.getPath("logs"), "main.log")));
 
 /** Ends every command the app started, when the app itself ends. */
 const shutdown = new AbortController();
+const userPath = createUserPath({
+  env: process.env,
+  binDir: testBinDir(app.isPackaged, process.env),
+  log,
+});
+const commands = createNodeProcess({
+  userPath,
+  env: process.env,
+  shutdown: shutdown.signal,
+  log,
+});
 
 const isRendererUrl = (url: string) => isSameDocument(url, rendererUrl);
 
@@ -94,25 +105,20 @@ app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
 
-app.on("will-quit", () => {
+app.on("will-quit", (event) => {
+  if (shutdown.signal.aborted) return;
+  // Stay until they have ended, because one that ignores the first signal is
+  // killed a few seconds later.
+  event.preventDefault();
   shutdown.abort();
+  void commands.ended().finally(() => app.quit());
 });
 
 function registerIpc() {
-  const userPath = createUserPath({
-    env: process.env,
-    binDir: testBinDir(app.isPackaged, process.env),
-    log,
-  });
   const handlers = compose(
     {
       log,
-      process: createNodeProcess({
-        userPath,
-        env: process.env,
-        shutdown: shutdown.signal,
-        log,
-      }),
+      process: commands,
       dataDir: app.getPath("userData"),
       send: createSend((event, payload) => {
         for (const window of BrowserWindow.getAllWindows())

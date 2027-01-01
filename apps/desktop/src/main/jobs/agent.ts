@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import type {
   AgentEvent,
   HarnessAdapter,
@@ -90,9 +91,10 @@ export async function runAgent({
     login: profile.harnessLogins[harness.id] ?? null,
     permissionMode: "edit",
   });
+  const { tempDir, ...spec } = command;
   const scrub = createScrub(command.env);
   let done: Extract<AgentEvent, { t: "done" }> | undefined;
-  const result = await process.run(command, {
+  const result = await process.run(spec, {
     signal,
     timeoutMs: TIMEOUT_MS,
     onLine: (line, stream) => {
@@ -109,6 +111,10 @@ export async function runAgent({
       }
     },
   });
+  if (tempDir)
+    await rm(tempDir, { recursive: true, force: true }).catch(
+      (error: unknown) => log("warn", "job.tempDir", errorCode(error)),
+    );
   switch (result.status) {
     case "cancelled":
       throw new Stopped();

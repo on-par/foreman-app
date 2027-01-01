@@ -30,7 +30,7 @@ echo "$GH_CONFIG_DIR $*" >> "$HOME/gh.log"
 [ "$1" = "$(cat "$HOME/gh/slow" 2>/dev/null)" ] && sleep 30
 case "$1 $2" in
   "api graphql") key=$(grep -o 'query [A-Z][A-Za-z]*' | head -n 1 | cut -d ' ' -f 2) ;;
-  "api user") echo mrivera-dev; exit ;;
+  "api user") cat "$HOME/gh/login"; exit ;;
   "api --hostname") echo '{"id":77}'; exit ;;
   "repo view") key="repo-$(basename "$(dirname "$3")")" ;;
   "pr create") cat > "$HOME/pr-body"; echo "https://github.com/tallgrass/ledger-web/pull/300"; exit ;;
@@ -171,7 +171,8 @@ function setup({ onTestFinished }: TestContext) {
     "github.com": [{ state: "success", active: true, ...login }],
   };
   reply("auth-status", { hosts });
-  const mayPush = { defaultBranchRef: { name: "main" } };
+  reply("login", login.login);
+  const mayPush = { isFork: false, defaultBranchRef: { name: "main" } };
   reply("repo-tallgrass", { ...mayPush, viewerPermission: "WRITE" });
   reply("repo-tolu-dev", { ...mayPush, viewerPermission: "READ" });
   reply("pr-view", pullRequest);
@@ -305,6 +306,35 @@ describe.concurrent("implement", () => {
   }, 30_000);
 });
 
+/** An agent that changes the PR, and waits for `go` before it ends. */
+const waiting = [
+  "echo on > round.txt",
+  'while [ ! -f "$HOME/go" ]; do sleep 0.05; done',
+  ok,
+];
+
+it.concurrent("runs nothing that a repository in the checkout is set up to run", async (context) => {
+  const host = setup(context);
+  // Git on macOS can change how the accent in this name is written.
+  host.agent(
+    "D=$(printf 'cafe\\314\\201')",
+    'git init -q "$D" && cd "$D" && git config user.name a && git config user.email a',
+    "echo a > f && echo '* filter=x' > .gitattributes && git add . && git commit -qm x",
+    `git config filter.x.clean 'touch "$HOME/hacked"; cat'`,
+    "cd ..",
+    'git -c core.precomposeunicode=false update-index --add --cacheinfo "160000,$(git -C "$D" rev-parse HEAD),$D"',
+    "git commit -qm 'Add it' && sleep 1",
+    'echo b > "$D/f"',
+    "echo on > round.txt",
+    ok,
+  );
+  const app = await host.start();
+  await app.submit(fixRequest);
+  await app.untilState("succeeded");
+  expect(host.inOrigin("show", "rounding:round.txt")).toBe("on");
+  expect(existsSync(host.at("home/hacked"))).toBe(false);
+}, 30_000);
+
 describe.concurrent("fix", () => {
   it("gives the failed log to the agent and pushes to the same branch", async (context) => {
     const host = setup(context);
@@ -362,11 +392,7 @@ describe.concurrent("fix", () => {
 
   it("fails when somebody else pushed in the meantime, and keeps their work", async (context) => {
     const host = setup(context);
-    host.agent(
-      "echo on > round.txt",
-      'while [ ! -f "$HOME/go" ]; do sleep 0.05; done',
-      ok,
-    );
+    host.agent(...waiting);
     const app = await host.start();
     await app.submit(fixRequest);
     await vi.waitFor(() => host.read("home/prompt"), { timeout: 10_000 });
@@ -379,6 +405,15 @@ describe.concurrent("fix", () => {
     });
     expect(host.inOrigin("rev-parse", "rounding")).toBe(theirs);
     expect(app.refreshNow).not.toHaveBeenCalled();
+  }, 30_000);
+
+  it("never lets an agent work on a default branch", async (context) => {
+    const host = setup(context);
+    host.agent(ok);
+    host.reply("pr-view", { ...pullRequest, headRefName: "main" });
+    const app = await host.start();
+    expect(await app.fail(fixRequest)).toMatch(/the default branch/);
+    expect(existsSync(host.at("home/prompt"))).toBe(false);
   }, 30_000);
 
   it("never starts an agent for a fork it may not push to", async (context) => {
@@ -419,14 +454,36 @@ describe.concurrent("a job that cannot finish", () => {
     expect(await app.fail(fixRequest)).toMatch(/signed out of GitHub/);
   }, 30_000);
 
+  it("never pushes as another account than the one that started it", async (context) => {
+    const host = setup(context);
+    const before = host.inOrigin("rev-parse", "rounding");
+    host.agent(...waiting);
+    const app = await host.start();
+    await app.submit(fixRequest);
+    await vi.waitFor(() => host.read("home/prompt"), { timeout: 10_000 });
+    // The user switched accounts in Terminal, and the profile followed.
+    const other = { login: "tolu-dev" };
+    await app.store.profiles.save({
+      ...profile,
+      hostAccount: { ...profile.hostAccount, ...other },
+    });
+    host.reply("auth-status", {
+      hosts: { "github.com": [{ state: "success", active: true, ...other }] },
+    });
+    host.reply("login", "tolu-dev");
+    writeFileSync(host.at("home/go"), "");
+    expect(await app.untilState("failed")).toMatchObject({
+      problem: expect.stringMatching(
+        /started as mrivera-dev, but GitHub now answers as tolu-dev/,
+      ) as string,
+    });
+    expect(host.inOrigin("rev-parse", "rounding")).toBe(before);
+  }, 30_000);
+
   it("stops before the push when its profile was removed meanwhile", async (context) => {
     const host = setup(context);
     const before = host.inOrigin("rev-parse", "rounding");
-    host.agent(
-      "echo on > round.txt",
-      'while [ ! -f "$HOME/go" ]; do sleep 0.05; done',
-      ok,
-    );
+    host.agent(...waiting);
     const app = await host.start();
     await app.submit(fixRequest);
     await vi.waitFor(() => host.read("home/prompt"), { timeout: 10_000 });

@@ -26,7 +26,7 @@ Anthropic's rules shape the Claude Code adapter. Third parties may not offer cla
     id: HarnessId
     detect(login: HarnessLogin): Promise<{ installed: boolean; version?: string; signedIn: boolean | "unknown"; install?: { command?: string; docsUrl: string } }>
     capabilities: { resume: boolean; followUp: boolean; permissionModes: PermissionMode[]; mcp: boolean }
-    command(req: RunRequest): { bin: string; args: string[]; env: Record<string,string>; cwd: string; stdin?: string }
+    command(req: RunRequest): { bin: string; args: string[]; env: Record<string,string>; cwd: string; stdin?: string; tempDir?: string }
     parse(line: string): AgentEvent[]          // pure; one stdout line in, zero or more events out
   }
   type AgentEvent =
@@ -43,11 +43,11 @@ Anthropic's rules shape the Claude Code adapter. Third parties may not offer cla
 - Fixtures are recorded from real CLI runs and committed; a nightly (non-gating) job re-records them to catch upstream format drift.
 - Unattended permission defaults are conservative: edit inside the worktree allowed, no network or shell beyond an allow-list, set per harness from its own flags. Never use a "dangerous" or "allow all" mode by default.
 - **Claude Code permissions.** What would ask a person is refused (`--permission-prompts none`, which needs CLI 2.1.259 or later).
-  - `edit`: `--permission-mode acceptEdits` with the tools Bash, Edit, Glob, Grep, Read and Write. Edit and Write reach only the worktree, and not its protected paths such as `.git` and `.claude`. Every Bash command is allowed, but only inside the CLI's own sandbox: the run does not start without it and no command may leave it. The sandbox can write to the worktree, the repository's common `.git` (so `git add` and `git commit` work) and temporary directories. It can listen on localhost and reach only `registry.npmjs.org` and `registry.yarnpkg.com`.
+  - `edit`: `--permission-mode acceptEdits` with the tools Bash, Edit, Glob, Grep, Read and Write. Edit and Write reach only the worktree, and not its protected paths such as `.git` and `.claude`. Every Bash command is allowed, but only inside the CLI's own sandbox: the run does not start without it and no command may leave it. The sandbox can write to the worktree, the repository's common `.git` (so `git add` and `git commit` work) and temporary directories. It can listen on localhost and reach only `registry.npmjs.org` and `registry.yarnpkg.com`. It can read most of the user's files, but not the places that usually hold logins: the CLI's own `standard` list, the Keychain, and the files of `gh`, npm, Yarn, Git, Docker and Kubernetes. So a package that needs the user's npm login does not install.
   - `readOnly`: `--permission-mode dontAsk` with Glob, Grep and Read only.
   - Denied in both: `git push`, `gh` and every MCP tool. Deny patterns miss other spellings (`git -C . push`); the sandbox's network list stops those. The app pushes.
   - `--setting-sources ""` and `--strict-mcp-config` leave out user, project and local settings, so a pull request cannot bring hooks, MCP servers or allow rules, and a user's own rules cannot widen a run. This also skips CLAUDE.md, so the run is told to read CLAUDE.md and AGENTS.md first. A model or an API key helper from the user's settings does not apply.
-  - Package caches go to `/tmp/claude/foreman`, because the sandbox refuses the usual ones. Commits are unsigned, because signing asks a person or needs a hidden key.
+  - Package caches go to a directory of the run's own under `/tmp/claude/foreman`, because the sandbox refuses the usual ones, and a shared one would let one repository plant a package for the next. The app removes it after the run. Commits are unsigned, because signing asks a person or needs a hidden key.
   - Known limits: installs work with npm, yarn, bun and pnpm 10; pnpm 12 and Python installs (pip, uv) fail in the sandbox, and Go and Rust are untested.
 - Scope: the first slice (M3) ships the Claude Code, Codex and OpenCode adapters. Pi, GitHub Copilot CLI and Grok Build follow, one issue and one adapter each. The Claude Code adapter spawns the user's own unmodified `claude` CLI, sets a per-profile `CLAUDE_CONFIG_DIR`, and never reads, wraps or stores its login. The port itself stays generic and names no harness.
 - Each adapter is one adapter plus fixtures, no core change. If a harness needs a long-lived server (OpenCode, Pi rpc), it still fits: `command` starts it and `parse` reads its stream.

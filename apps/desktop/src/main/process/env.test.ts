@@ -116,4 +116,20 @@ describe("a command that really runs", () => {
       { status: "cancelled" },
     ]);
   });
+
+  it("has ended only once a command that ignores the signal is killed", async () => {
+    const shutdown = new AbortController();
+    const process = createProcess(shutdown);
+    let pid = 0;
+    const script = "trap '' TERM; echo $$; while :; do sleep 0.1; done";
+    const result = process.run(
+      { bin: "sh", args: ["-c", script] },
+      { onLine: (line) => (pid = Number(line)) },
+    );
+    await vi.waitFor(() => expect(pid).toBeGreaterThan(0));
+    shutdown.abort();
+    await process.ended();
+    expect(() => globalThis.process.kill(pid, 0)).toThrow("ESRCH");
+    await expect(result).resolves.toEqual({ status: "cancelled" });
+  }, 15_000);
 });

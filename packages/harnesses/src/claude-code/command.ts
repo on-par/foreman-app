@@ -1,3 +1,4 @@
+import { basename } from "node:path";
 import type {
   HarnessCommand,
   HarnessLogin,
@@ -21,11 +22,30 @@ export const loginEnv = (
 /** Where installs get packages from. Nothing else on the network answers. */
 const packageRegistries = ["registry.npmjs.org", "registry.yarnpkg.com"];
 
+/**
+ * Logins that the CLI's own list of hidden places leaves readable. What a
+ * command reads, it could commit, and the app pushes that. The Keychain holds
+ * the login of `gh`, which `security` prints without asking.
+ */
+const hidden = [
+  "~/Library/Keychains",
+  "~/**/gh/hosts.yml",
+  "~/.npmrc",
+  "~/.yarnrc.yml",
+  "~/.netrc",
+  "~/.git-credentials",
+  "~/.config/git/credentials",
+  "~/.docker",
+  "~/.kube",
+];
+
 /** The CLI's own sandbox: it holds every Bash command and all that one starts. */
 const sandbox = {
   enabled: true,
   failIfUnavailable: true,
   allowUnsandboxedCommands: false,
+  credentials: { preset: "standard" },
+  filesystem: { denyRead: hidden },
   network: {
     allowedDomains: packageRegistries,
     strictAllowlist: true,
@@ -34,10 +54,13 @@ const sandbox = {
   },
 };
 
-/** A directory that sandboxed commands may write to. */
-const cache = "/tmp/claude/foreman";
+/**
+ * Sandboxed commands may write there. Each run has its own, or one repository
+ * could leave a package there that the next one runs.
+ */
+const cacheFor = (cwd: string) => `/tmp/claude/foreman/${basename(cwd)}`;
 
-const editEnv = {
+const editEnv = (cache: string) => ({
   // One run answers once. Work left in the background would answer again.
   CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1",
   // The usual caches are outside the worktree, so the sandbox refuses them.
@@ -51,16 +74,15 @@ const editEnv = {
   GIT_CONFIG_COUNT: "1",
   GIT_CONFIG_KEY_0: "commit.gpgsign",
   GIT_CONFIG_VALUE_0: "false",
-};
+});
 
 /** What a run may do (ADR 0006). Whatever would ask a person is refused. */
 const permissions: Record<
   PermissionMode,
-  { args: readonly string[]; env: Readonly<Record<string, string>> }
+  { args: readonly string[]; env?: typeof editEnv }
 > = {
   readOnly: {
     args: ["--permission-mode", "dontAsk", "--tools", "Read,Glob,Grep"],
-    env: {},
   },
   edit: {
     args: [
@@ -88,6 +110,7 @@ export function claudeCommand(
   { prompt, cwd, login, permissionMode, resumeSessionId }: RunRequest,
 ): HarnessCommand {
   const { args, env } = permissions[permissionMode];
+  const tempDir = env && cacheFor(cwd);
   return {
     bin: "claude",
     args: [
@@ -111,8 +134,9 @@ export function claudeCommand(
       "Bash(gh *)",
       "mcp__*",
     ],
-    env: { ...loginEnv(user, login), ...env },
+    env: { ...loginEnv(user, login), ...(tempDir && env(tempDir)) },
     cwd,
+    tempDir,
     stdin: prompt,
   };
 }
