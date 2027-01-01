@@ -27,6 +27,7 @@ import { register } from "./register";
 /** Answers from the files in $HOME/gh, and notes who asked for what. */
 const fakeGh = `#!/bin/sh
 echo "$GH_CONFIG_DIR $*" >> "$HOME/gh.log"
+[ "$1" = "$(cat "$HOME/gh/slow" 2>/dev/null)" ] && sleep 30
 case "$1 $2" in
   "api graphql") key=$(grep -o 'query [A-Z][A-Za-z]*' | head -n 1 | cut -d ' ' -f 2) ;;
   "api user") echo mrivera-dev; exit ;;
@@ -476,7 +477,7 @@ describe.concurrent("the queue", () => {
     await vi.waitFor(() => host.read("home/started"), { timeout: 10_000 });
     closing.abort();
     await vi.waitFor(() =>
-      expect(host.log).toHaveBeenCalledWith("debug", "job.run", "STOPPED"),
+      expect(host.log).toHaveBeenCalledWith("debug", "job.run", "CLOSING"),
     );
     expect((await app.list())[0]?.state).toBe("running");
 
@@ -489,6 +490,28 @@ describe.concurrent("the queue", () => {
     );
   }, 30_000);
 });
+
+it.concurrent("blames nobody when the app closes while it talks to GitHub", async (context) => {
+  const host = setup(context);
+  host.agent(ok);
+  host.reply("slow", "repo");
+  const closing = new AbortController();
+  const app = await host.start(closing);
+  await app.submit(fixRequest);
+  await app.submit(implementRequest);
+  await vi.waitFor(
+    () => expect(host.read("home/gh.log")).toContain("repo view"),
+    { timeout: 10_000 },
+  );
+  closing.abort();
+  await vi.waitFor(() =>
+    expect(host.log).toHaveBeenCalledWith("debug", "job.run", "CLOSING"),
+  );
+  expect((await app.list()).map(({ state }) => state)).toEqual([
+    "running",
+    "queued",
+  ]);
+}, 30_000);
 
 /** Commits one file on a branch of the origin, whatever is checked out. */
 function commitOn(

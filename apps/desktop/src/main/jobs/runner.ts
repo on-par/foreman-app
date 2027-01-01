@@ -30,6 +30,8 @@ export interface RunnerOptions {
     request: JobRequest,
   ) => Promise<Pick<StoredJob, "title" | "profileName">>;
   onChange: () => void;
+  /** The app is closing, and has stopped every command. */
+  isClosing: () => boolean;
   onSuccess: (job: Job) => void;
 }
 
@@ -41,10 +43,10 @@ export function createRunner({
   cleanUp,
   describe,
   onChange,
+  isClosing,
   onSuccess,
 }: RunnerOptions): JobRunner & { start: () => Promise<void> } {
   let running: { id: JobId; controller: AbortController } | null = null;
-  let isClosing = false;
 
   /** Keeps the move first, and only then tells anyone. Null when not allowed. */
   const move = (id: JobId, to: JobMove): StoredJob | null => {
@@ -72,15 +74,14 @@ export function createRunner({
       const done = move(job.id, { state: "succeeded", pullRequestUrl });
       if (done) onSuccess(done);
     } catch (error) {
-      if (error instanceof Stopped) {
-        log("debug", "job.run", error.code);
-        if (signal.aborted) {
-          move(job.id, { state: "cancelled" });
-          return;
-        }
-        // Nobody cancelled it, so the app is closing and stopped its commands.
+      if (isClosing()) {
         // The next start finds the job still running, and cleans up after it.
-        isClosing = true;
+        log("debug", "job.run", "CLOSING");
+        return;
+      }
+      if (error instanceof Stopped && signal.aborted) {
+        log("debug", "job.run", error.code);
+        move(job.id, { state: "cancelled" });
         return;
       }
       const isExpected = error instanceof JobProblem;
@@ -92,13 +93,13 @@ export function createRunner({
           : "Something went wrong in Foreman. Start the job again.",
       });
     } finally {
-      if (!isClosing) await cleanUp(job);
+      if (!isClosing()) await cleanUp(job);
     }
   };
 
   /** Starts the next job, when none runs. */
   const pump = () => {
-    if (running || isClosing) return;
+    if (running || isClosing()) return;
     const next = repo.list().find(({ state }) => state === "queued");
     const job = next && move(next.id, { state: "running" });
     if (!job) return;

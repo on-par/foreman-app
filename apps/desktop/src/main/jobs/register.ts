@@ -4,6 +4,7 @@ import {
   hasEnded,
   type JobRequest,
   type JobSummary,
+  type ProcessPort,
   type Profile,
   type ProfileId,
   type RepoRef,
@@ -28,7 +29,7 @@ type StartJob = Extract<ActionRequest, { action: "startJob" }>;
 /** Runs agents in the background, on GitHub's pull requests and issues. */
 export function register({
   log,
-  process,
+  process: host,
   dataDir,
   send,
   harnesses,
@@ -42,6 +43,17 @@ export function register({
   /** Where to fetch from and push to. Left out, it is GitHub. */
   remoteUrl?: (profile: Profile, repo: RepoRef) => string;
 }) {
+  let isClosing = false;
+  const process: ProcessPort = {
+    run: async (spec, options) => {
+      const result = await host.run(spec, options);
+      // Nobody cancelled it, so the app is closing and stops all its commands.
+      if (result.status === "cancelled" && !options?.signal?.aborted)
+        isClosing = true;
+      return result;
+    },
+  };
+
   const findProfile = async (id: ProfileId) =>
     (await store.profiles.list()).find((profile) => profile.id === id);
 
@@ -103,6 +115,7 @@ export function register({
       workspaces.close({ profileId, repo: target.repo, jobId: id }),
     describe,
     onChange: announce,
+    isClosing: () => isClosing,
     // The row of the PR changed on GitHub.
     onSuccess: ({ profileId }) => {
       github.refreshNow(profileId).catch((error: unknown) => {
