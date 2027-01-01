@@ -178,7 +178,7 @@ export function IssuesScreen({
         repos={repos.map(nameOf)}
         onRepoChange={(name) => {
           const next = repos.find((item) => nameOf(item) === name);
-          if (!next || next === repo) return;
+          if (!next || name === nameOf(repo)) return;
           newestOpen.current++;
           setRepo(next);
           setPage(null);

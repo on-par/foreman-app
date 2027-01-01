@@ -36,7 +36,7 @@ function listIn(answer: unknown, ...names: string[]): unknown[] | null {
 function toRepo(value: unknown): unknown {
   if (typeof value === "string") {
     const [owner, name, ...others] = value.split("/");
-    return others.length === 0 ? { owner, name } : null;
+    return owner && name && others.length === 0 ? { owner, name } : null;
   }
   const owner = pick(value, "owner");
   const name = pick(value, "name", "repo");

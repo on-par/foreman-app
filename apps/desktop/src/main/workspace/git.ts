@@ -15,6 +15,7 @@ const isolated = {
   GIT_TERMINAL_PROMPT: "0",
   GIT_NO_LAZY_FETCH: "1",
   GIT_ALLOW_PROTOCOL: "https:file",
+  LC_ALL: "C", // The app reads git's messages, so they must be in English.
 };
 const settings = [
   "core.hooksPath=/dev/null",

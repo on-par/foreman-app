@@ -314,6 +314,16 @@ describe("an answer", () => {
     });
   });
 
+  it("fills in the repository that its runs leave out", async () => {
+    const { cloud, replies } = await connected();
+    const run = { id: "r1", name: "Nightly", issue: 12, state: "running" };
+    replies.list_runs = tool({ runs: [run] });
+    expect(await cloud.runs({ repo })).toMatchObject({
+      ok: true,
+      value: [{ id: "r1", repo }],
+    });
+  });
+
   it.each<[string, Reply, string]>([
     ["is a page", () => new Response("<html>"), "UNEXPECTED_ANSWER"],
     ["has no queue in it", tool({ hello: 1 }), "UNEXPECTED_ANSWER"],

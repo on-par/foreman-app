@@ -15,12 +15,6 @@
             "owner": {
               "login": "tallgrass"
             }
-          },
-          {
-            "name": "ledger-web",
-            "owner": {
-              "login": "tallgrass"
-            }
           }
         ]
       }

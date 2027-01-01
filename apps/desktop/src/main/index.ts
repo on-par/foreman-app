@@ -130,7 +130,7 @@ function registerIpc() {
   (Object.keys(handlers) as Channel[]).forEach(handle);
 }
 
-void app.whenReady().then(() => {
+function start() {
   session.defaultSession.setPermissionCheckHandler(isAllowedPermission);
   session.defaultSession.setPermissionRequestHandler(
     (contents, permission, callback) => {
@@ -143,5 +143,19 @@ void app.whenReady().then(() => {
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+  app.on("second-instance", () => {
+    const [window] = BrowserWindow.getAllWindows();
+    if (!window) {
+      createWindow();
+      return;
+    }
+    if (window.isMinimized()) window.restore();
+    window.focus();
+  });
   createWindow();
-});
+}
+
+// A second app on the same data would take over the first one's jobs and
+// delete their workspaces.
+if (app.requestSingleInstanceLock()) void app.whenReady().then(start);
+else app.quit();

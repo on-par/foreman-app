@@ -126,7 +126,6 @@ export function useTriage(profile: ProfileSummary | null): TriageScreenData {
     if (id === null) return;
     setStored({ key, snapshot: null, ui: null, repos: null });
     const stop = foreman.on("triage:changed", show);
-    foreman.invoke("triage:get").then(show, warn("triage.get"));
     foreman.invoke("uiState:get", id).then(
       (saved) => change({ ui: saved }),
       (error: unknown) => {
@@ -137,6 +136,14 @@ export function useTriage(profile: ProfileSummary | null): TriageScreenData {
     return stop;
     // `key` stands for the id and the login that the closures use.
   }, [key]);
+
+  // Asks again once the same account has signed in again: nothing else ends
+  // `disconnected`.
+  const isConnected = profile?.status === "connected";
+  useEffect(() => {
+    if (id !== null)
+      foreman.invoke("triage:get").then(show, warn("triage.get"));
+  }, [key, isConnected]);
 
   // Asks again after each refresh, until there is an answer.
   const updatedAt = snapshot?.updatedAt;

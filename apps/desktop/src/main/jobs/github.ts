@@ -189,7 +189,10 @@ export function createJobsGitHub(
         "the checks",
         createCiProvider(runner, profile, log).listChecks(pr),
       );
-      const failing = all.filter(({ state }) => state === "failing");
+      // A cancelled check holds the pull request back too.
+      const failing = all.filter(
+        ({ state }) => state === "failing" || state === "cancelled",
+      );
       const runIds = [
         ...new Set(failing.flatMap(({ workflow }) => workflow?.runId ?? [])),
       ].slice(0, MAX_LOGS);

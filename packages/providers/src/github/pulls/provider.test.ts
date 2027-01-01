@@ -149,6 +149,18 @@ describe("listPullRequests", () => {
     });
   });
 
+  it("does not leave out the PRs of a search that failed", async () => {
+    const { host } = setup(() =>
+      graphqlAnswer({ ...none, authored: null, reviewed: found(["PR_1"]) }, [
+        { message: "Something went wrong", path: ["authored"] },
+      ]),
+    );
+
+    await expect(host.listPullRequests({ repos: [] })).rejects.toMatchObject({
+      code: "failed",
+    });
+  });
+
   it("does not trust checks that GitHub answered with an error", async () => {
     const { host } = setup(
       () => graphqlAnswer({ ...none, authored: found(["PR_1"]) }),

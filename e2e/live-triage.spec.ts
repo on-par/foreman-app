@@ -204,3 +204,41 @@ test("a login that has gone asks to reconnect, and comes back", async ({
   await adopt(page);
   await expect(titles(page, "Broken")).toHaveCount(1);
 });
+
+test("signing in again to the same account brings the list back", async ({
+  host,
+}) => {
+  const { page } = await host.launch();
+  await adopt(page);
+  await expect(titles(page, "Broken")).toHaveCount(1);
+  host.set("offline-login", "");
+  await refresh(page).click();
+  await page.getByRole("button", { name: "Reconnect GitHub" }).click();
+  await expect(page.getByText("You are signed out of GitHub")).toBeVisible();
+  // Gone only now, so what Reconnect itself refreshed is no help.
+  host.set("offline-login", null);
+  await page.getByRole("button", { name: "Reconnect GitHub" }).click();
+  await expect(titles(page, "Broken")).toHaveCount(1);
+});
+
+test("choosing the repository that is shown keeps its issues", async ({
+  host,
+}) => {
+  const { page } = await host.launch();
+  await adopt(page);
+  await expect(titles(page, "Broken")).toHaveCount(1);
+  await page.getByRole("button", { name: "Issues" }).last().click();
+  const issue = page.getByRole("button", { name: /^CSV import drops rows/ });
+  await expect(issue).toBeVisible();
+  // Only its pull requests name this repository, and each refresh anew.
+  await refreshBehind(page);
+  await page
+    .getByRole("region", { name: "Issues" })
+    .getByRole("button", { name: /tallgrass\/ledger-web/ })
+    .click();
+  await page
+    .getByRole("menuitemradio", { name: "tallgrass/ledger-web" })
+    .click();
+  await expect(page.getByRole("menuitemradio")).toHaveCount(0);
+  await expect(issue).toBeVisible();
+});

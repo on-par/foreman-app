@@ -319,6 +319,16 @@ describe.concurrent("fix", () => {
     expect(host.read("home/gh.log")).not.toMatch(/pr (create|merge)/);
   }, 30_000);
 
+  it("also fixes a check that was cancelled", async (context) => {
+    const host = setup(context);
+    host.replyChecks({ ...failingCheck, conclusion: "CANCELLED" });
+    host.agent("echo on > round.txt", "git commit -qam 'Round'", ok);
+    const app = await host.start();
+    await app.submit(fixRequest);
+    await app.untilState("succeeded");
+    expect(host.inOrigin("show", "rounding:round.txt")).toBe("on");
+  }, 30_000);
+
   it("solves a conflict with a normal merge of the base branch", async (context) => {
     const host = setup(context);
     host.pushFile("rounding", "total.txt", "two\n");

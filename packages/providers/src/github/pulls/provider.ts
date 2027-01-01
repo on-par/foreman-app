@@ -153,6 +153,12 @@ export function createGitHost(
         searchRequest(searches, cursors ?? {}),
       );
       const { data } = answer;
+      // Without one of the searches, its PRs would seem to be gone.
+      const isCut = answer.errors.some(({ path }) => {
+        const alias = path?.[0];
+        return typeof alias === "string" && alias in searches && !data[alias];
+      });
+      if (isCut) return answer.fail();
 
       const pages = Object.keys(searches).map(
         (alias) => [alias, data[alias] as SearchPage | null] as const,
