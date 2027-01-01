@@ -81,9 +81,9 @@ export const strings = {
     title: "Merge pull request?",
     confirm: "Merge pull request",
     method: "Squash and merge",
-    review: ({ ok, count }: MergeReadiness["review"]) => {
+    review: ({ ok, isRequired, count }: MergeReadiness["review"]) => {
       if (!ok) return "Not approved yet";
-      if (count === 0) return "Approved";
+      if (count === 0) return isRequired ? "Approved" : "No review required";
       return `Approved by ${count} ${count === 1 ? "reviewer" : "reviewers"}`;
     },
     checks: ({ state }: MergeReadiness["checks"]) =>

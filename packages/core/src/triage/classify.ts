@@ -34,10 +34,25 @@ export function isStale(pr: NormalizedPR, now: Date): boolean {
   return now.getTime() - Date.parse(pr.updatedAt) >= STALE_MS;
 }
 
+/**
+ * Approved, or GitHub requires no review and nobody asked for changes. It does
+ * not let authors approve their own PR, so a repo with one person has no other
+ * way to merge.
+ */
+export function isReviewDone({
+  reviewDecision,
+  reviewers,
+}: NormalizedPR): boolean {
+  if (reviewDecision !== "none") return reviewDecision === "approved";
+  return !reviewers.some(
+    ({ review }) => review?.verdict === "changesRequested",
+  );
+}
+
 export function isReadyToMerge(pr: NormalizedPR): boolean {
   return (
     !pr.isDraft &&
-    pr.reviewDecision === "approved" &&
+    isReviewDone(pr) &&
     (pr.requiredChecks === "passing" || pr.requiredChecks === "none") &&
     pr.mergeState !== "conflict" &&
     pr.mergeState !== "unknown"
@@ -80,10 +95,7 @@ function classifyOwn(pr: NormalizedPR, now: Date): Classification {
 
   return {
     group: "quiet",
-    reason:
-      pr.reviewDecision === "approved"
-        ? "waitingOnChecks"
-        : "waitingOnReviewers",
+    reason: isReviewDone(pr) ? "waitingOnChecks" : "waitingOnReviewers",
   };
 }
 
