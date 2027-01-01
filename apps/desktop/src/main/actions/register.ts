@@ -6,8 +6,8 @@ import type { ChannelOf, Handlers } from "../ipc";
 import type { JobsArea } from "../jobs/register";
 import type { ProfilesArea } from "../profiles/register";
 import type { StoreArea } from "../store/register";
-import type { Executors } from "./executor";
-import { type CloudActionId, createActions } from "./service";
+
+import { createActions } from "./service";
 
 export type ActionsArea = ReturnType<typeof register>;
 
@@ -23,8 +23,8 @@ export function register({
   store: StoreArea;
   profiles: ProfilesArea;
   github: GithubArea;
-  jobs: JobsArea & { executors?: Executors<"startJob"> };
-  cloud: CloudArea & { executors?: Executors<CloudActionId> };
+  jobs: JobsArea;
+  cloud: CloudArea;
 }) {
   const actions = createActions({
     log,
